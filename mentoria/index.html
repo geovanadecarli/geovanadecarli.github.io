@@ -90,19 +90,43 @@
     $('#bSair').onclick = sair;
   }
 
+  /* a caixinha aparece para quem ainda não marcou (inclusive quem já usava o site) */
+  function precisaAceite() {
+    return !aluno.aceite_privacidade || ('aceite_riscos' in aluno && !aluno.aceite_riscos);
+  }
+
   function telaAceite() {
+    var whatsAceite = 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent('Oi Geovana! Prefiro conversar antes de usar a área online da Mentoria Estrela.');
     app.innerHTML = cabeca('boas-vindas' + (aluno.nome ? ', ' + aluno.nome.split(' ')[0] : '')) +
-      '<div class="caixa sobe"><h2>Antes de começar</h2>' +
-      '<p>Aqui você responde os exercícios da mentoria. As suas respostas ficam guardadas com segurança e <b>só você e a Geovana</b> podem ver.</p>' +
-      '<p>Usamos o seu e-mail e as suas respostas apenas para a mentoria. Você pode pedir para apagar tudo quando quiser.</p>' +
+      '<div class="caixa sobe aceite"><h2>Antes de continuar: a segurança das suas respostas</h2>' +
+      '<p>Aqui você responde os exercícios da mentoria. Leia com calma:</p>' +
+      '<ul>' +
+      '<li>As suas respostas ficam guardadas com senha e <b>só você e a Geovana</b> podem ver. Os outros participantes não veem.</li>' +
+      '<li>Algumas respostas falam de fé, emoções, família e saúde. Pela Lei Geral de Proteção de Dados, esses são <b>dados sensíveis</b>, e eles são usados só para acompanhar o seu processo na mentoria.</li>' +
+      '<li><b>Nenhum site na internet é 100% à prova de invasão.</b> Tomamos cuidados de segurança, mas existe um risco pequeno de vazamento.</li>' +
+      '<li>Por isso, escreva só o que você se sente à vontade de registrar. Se algo for muito delicado, deixe para falar na sessão.</li>' +
+      '<li>Use uma senha só sua, que você não use em outros sites, e não passe o seu acesso para ninguém.</li>' +
+      '<li>Se acontecer algum problema com os dados, a Geovana avisa você. Você pode pedir para ver, baixar ou apagar as suas respostas quando quiser.</li>' +
+      '</ul>' +
       '<p><a href="privacidade.html" style="color:var(--rosa)">Ler o aviso de privacidade completo</a></p>' +
-      '<button class="btn" style="width:100%" id="bAceito">Li e concordo, vamos começar</button></div>' + rodape();
+      '<label class="aceite-marca"><input type="checkbox" id="cAceito"> <span>Li e entendi como os meus dados são usados e os riscos, e quero usar a área online.</span></label>' +
+      '<button class="btn" style="width:100%" id="bAceito" disabled>Continuar</button>' +
+      '<p style="text-align:center;margin-top:12px"><a href="' + whatsAceite + '" target="_blank" rel="noopener" style="color:var(--rosa)">Prefiro conversar com a Geovana antes</a></p></div>' + rodape();
+    $('#cAceito').onchange = function () { $('#bAceito').disabled = !this.checked; };
     $('#bAceito').onclick = async function () {
+      if (!$('#cAceito').checked) return;
       this.disabled = true;
-      var r = await sb.rpc('aceitar_privacidade');
-      if (r.error) { alert(msgErro(r.error)); this.disabled = false; return; }
-      aluno.aceite_privacidade = new Date().toISOString();
-      try { await carregar(); } catch (e) { alert(msgErro(e)); }
+      try {
+        if (!aluno.aceite_privacidade) {
+          var r = await sb.rpc('aceitar_privacidade'); if (r.error) throw r.error;
+          aluno.aceite_privacidade = new Date().toISOString();
+        }
+        if ('aceite_riscos' in aluno && !aluno.aceite_riscos) {
+          var r2 = await sb.rpc('aceitar_riscos'); if (r2.error) throw r2.error;
+          aluno.aceite_riscos = new Date().toISOString();
+        }
+        await carregar();
+      } catch (e) { alert(msgErro(e)); this.disabled = false; return; }
       rota();
     };
   }
@@ -139,7 +163,7 @@
       if (!aluno) { telaSemAcesso(); return; }
       var v = await sb.rpc('eh_aluno');
       if (!v.data) { telaEncerrado(); return; }
-      if (!aluno.aceite_privacidade) { telaAceite(); return; }
+      if (precisaAceite()) { telaAceite(); return; }
       await carregar();
       rota();
     } catch (err) {
@@ -316,7 +340,7 @@
   });
   /* recarrega ao voltar para a aba (a Geovana pode ter liberado algo novo) */
   document.addEventListener('visibilitychange', async function () {
-    if (document.hidden || !aluno || !aluno.aceite_privacidade || exAtual) return;
+    if (document.hidden || !aluno || precisaAceite() || exAtual) return;
     try { await carregar(); telaTrilha(); } catch (e) {}
   });
 

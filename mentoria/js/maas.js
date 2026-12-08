@@ -27,6 +27,22 @@ var MAAS = (function () {
   function completar(c, d) {
     var v = vazio(c); d = d || {};
     Object.keys(v).forEach(function (k) { if (d[k] === undefined || d[k] === null && (k === 'extra' || k === 'parciais' || k === 'grupos')) d[k] = v[k]; });
+    return limpar(d);
+  }
+  /* segurança: números vindos do banco viram números de verdade (nada de texto/HTML) */
+  function n10(x) { x = Number(x); return isNaN(x) ? 0 : Math.max(0, Math.min(10, x)); }
+  function inteiro(x) { x = parseInt(x, 10); return isNaN(x) ? 0 : x; }
+  function nums(a) { return Array.isArray(a) ? a.map(n10) : []; }
+  function limpar(d) {
+    d.passo = Math.max(0, inteiro(d.passo));
+    d.notas = nums(d.notas);
+    var p = {}; if (d.parciais && typeof d.parciais === 'object') Object.keys(d.parciais).forEach(function (k) { p[inteiro(k)] = nums(d.parciais[k]); });
+    d.parciais = p;
+    var g = {}; if (d.grupos && typeof d.grupos === 'object') Object.keys(d.grupos).forEach(function (k) { g[inteiro(k)] = inteiro(d.grupos[k]); });
+    d.grupos = g;
+    if (d.prioridades) d.prioridades = Array.isArray(d.prioridades) ? d.prioridades.map(inteiro) : null;
+    d.historico = Array.isArray(d.historico) ? d.historico.map(function (h) { h = (h && typeof h === 'object') ? h : {}; return Object.assign({}, h, { em: String(h.em || ''), notas: nums(h.notas) }); }) : [];
+    if (!d.extra || typeof d.extra !== 'object') d.extra = {};
     return d;
   }
   function status(d) {
@@ -77,7 +93,7 @@ var MAAS = (function () {
     return '<polygon points="' + p.join(' ') + '" fill="none" stroke="' + OURO + '" stroke-width="1.2" stroke-linejoin="round"/>';
   }
   function radar(notas, o) {
-    o = o || {};
+    o = o || {}; notas = nums(notas); if (o.anterior) o.anterior = nums(o.anterior);
     var S = o.tamanho || 320, n = notas.length, cx = S / 2, cy = S / 2;
     var R = S / 2 - (o.mini ? 8 : 30);
     var h = '<svg class="roda" viewBox="0 0 ' + S + ' ' + S + '" role="img" aria-label="Roda do MAAS">';

@@ -338,7 +338,7 @@
       var r = resumoAluno(a), fim = acessoAte(a), expirado = fim && fim < hojeISO();
       h += '<a class="cartao aluno" href="#p=' + encodeURIComponent(a.email) + '"><div class="nome">' + esc(a.nome || '(sem nome)') + (expirado ? ' <span class="pill cinza">acesso encerrado</span>' : '') + '</div><div class="em">' + esc(a.email) + '</div>' +
         '<div class="barrinha"><div style="width:' + (r.lib ? Math.round(r.feitos / r.lib * 100) : 0) + '%"></div></div>' +
-        '<div class="linha-info"><span>' + r.feitos + ' de ' + r.lib + ' concluídos</span><span>' + (r.ultima ? quando(r.ultima) : !logins[a.email] ? '⚠ sem login' : (a.aceite_privacidade ? 'entrou' : 'ainda não entrou')) + '</span></div></a>';
+        '<div class="linha-info"><span>' + r.feitos + ' de ' + r.lib + ' concluídos</span><span>' + (r.ultima ? quando(r.ultima) : !logins[a.email] ? '⚠ sem login' : (a.aceite_privacidade ? 'entrou' : 'ainda não entrou')) + '</span></div>' + seloAceite(a) + '</a>';
     });
     h += '</div>';
     var inds = alunos.filter(ehInd);
@@ -348,7 +348,7 @@
       var r = resumoAluno(a);
       h += '<a class="cartao aluno" href="#p=' + encodeURIComponent(a.email) + '"><div class="nome">' + esc(a.nome || '(sem nome)') + ' <span class="pill ouro">Processo Individual</span></div><div class="em">' + esc(a.email) + '</div>' +
         '<div class="barrinha"><div style="width:' + (r.lib ? Math.round(r.feitos / r.lib * 100) : 0) + '%"></div></div>' +
-        '<div class="linha-info"><span>' + r.feitos + ' de ' + r.lib + ' concluídos</span><span>' + (r.ultima ? quando(r.ultima) : !logins[a.email] ? '⚠ sem login' : (a.aceite_privacidade ? 'entrou' : 'ainda não entrou')) + '</span></div></a>';
+        '<div class="linha-info"><span>' + r.feitos + ' de ' + r.lib + ' concluídos</span><span>' + (r.ultima ? quando(r.ultima) : !logins[a.email] ? '⚠ sem login' : (a.aceite_privacidade ? 'entrou' : 'ainda não entrou')) + '</span></div>' + seloAceite(a) + '</a>';
     });
     app.innerHTML = h + '</div>';
     $('#fNovo').onsubmit = async function (e) {
@@ -384,6 +384,12 @@
     await tmp.auth.signOut().catch(function () {});
     return { ok: true };
   }
+  /* aceite dos riscos: a data em que a pessoa marcou a caixinha (sua prova) */
+  function seloAceite(a, longo) {
+    if (!('aceite_riscos' in a)) return '';
+    if (a.aceite_riscos) return '<div class="miudo" style="color:#3d7a52">✓ ciente dos riscos em ' + esc(new Date(a.aceite_riscos).toLocaleString('pt-BR', longo ? {} : { day: '2-digit', month: '2-digit', year: '2-digit' })) + '</div>';
+    return '<div class="miudo">○ ainda não marcou a caixinha de riscos</div>';
+  }
   function mostrarMensagem(box, nome, email, senha, ind) {
     var msg = 'Oi ' + (nome || '').split(' ')[0] + '! ✨ Seu acesso à ' + (ind ? 'sua área do Processo Individual' : 'área da Mentoria Estrela') + ', onde você vai responder os exercícios:\n\n' +
       LINK + '\n\nE-mail: ' + email + '\nSenha: ' + senha + '\n\nGuarde esta mensagem. As respostas são salvas automaticamente e só eu vejo.';
@@ -405,7 +411,8 @@
     var h = '<p><a href="#" class="miudo">← participantes</a> · <a href="#aovivo" class="miudo">aula ao vivo</a></p>' +
       '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">' + esc(a.nome || a.email) + '</h2><span class="vivo">atualiza sozinho</span></div>' +
       '<p class="miudo">' + esc(a.email) + ' · ' + esc(ehInd(a) ? 'Individual' : tA ? tA.nome : 'sem turma') + ' · acesso até ' + (fim ? dataBR(fim) : 'sem data') +
-      (!logins[a.email] ? ' · ⚠ ainda sem login: crie no fim da página' : logins[a.email].ultimo_acesso ? ' · último acesso ' + quando(logins[a.email].ultimo_acesso) : ' · ainda não entrou') + '</p>';
+      (!logins[a.email] ? ' · ⚠ ainda sem login: crie no fim da página' : logins[a.email].ultimo_acesso ? ' · último acesso ' + quando(logins[a.email].ultimo_acesso) : ' · ainda não entrou') + '</p>' +
+      seloAceite(a, true);
     var n = anotacoes[a.email];
     h += '<div class="estrelas-box"><span class="miudo">★ Estrelas do Jogo Estrela (você marca)</span>' +
       '<button class="btn peq leve" data-est="-1" aria-label="Tirar 1 estrela">−1</button><b id="estTotal">' + (a.estrelas || 0) + '</b>' +

@@ -401,3 +401,10 @@ body.ceu{background:#F7F1E6;color:#2A1F33;font-family:Inter,Jost,system-ui,sans-
 .resumo-colunas ol{padding-left:22px;display:grid;gap:3px;font-size:15px}
 .resumo-colunas li::marker{color:var(--o)}
 .ceu .estrela.trancada{color:#9C86B8;font-size:15px}
+
+/* caixinha de aceite dos riscos */
+.aceite ul{padding-left:20px;margin:6px 0 12px}
+.aceite li{margin-bottom:8px;line-height:1.5}
+.aceite-marca{display:flex;gap:10px;align-items:flex-start;margin:14px 0;padding:12px 14px;border:1px solid #E6D3C4;border-radius:12px;background:#fff;cursor:pointer;line-height:1.45}
+.aceite-marca input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--roxo)}
+.aceite .btn:disabled{opacity:.45;cursor:not-allowed}
