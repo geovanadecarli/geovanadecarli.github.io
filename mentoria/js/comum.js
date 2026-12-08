@@ -13,11 +13,16 @@ var sb = supabase.createClient(CONFIG.url, CONFIG.chave, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
 });
 
-/* senha fácil de ditar: estrela-4821 */
+/* senha fácil de ditar e difícil de adivinhar: brilho-lua-4821 (cerca de 14 milhões de combinações) */
 function gerarSenha() {
-  var p = ['estrela', 'tela', 'pincel', 'cor', 'arte', 'luz', 'brilho', 'aquarela'];
-  var n = new Uint32Array(2); (window.crypto || window.msCrypto).getRandomValues(n);
-  return p[n[0] % p.length] + '-' + (1000 + n[1] % 9000);
+  var p = ['estrela', 'tela', 'pincel', 'cor', 'arte', 'luz', 'brilho', 'aquarela', 'lua', 'sol', 'mar', 'flor',
+    'jardim', 'ouro', 'nuvem', 'vento', 'rio', 'serra', 'aurora', 'cristal', 'pena', 'farol', 'ponte', 'trilha',
+    'semente', 'raiz', 'folha', 'chuva', 'neve', 'cometa', 'galaxia', 'oceano', 'lago', 'campo', 'ninho', 'vela',
+    'cais', 'ilha', 'onda', 'coral'];
+  var n = new Uint32Array(3); (window.crypto || window.msCrypto).getRandomValues(n);
+  var a = p[n[0] % p.length], b = p[n[1] % p.length];
+  if (a === b) b = p[(n[1] + 1) % p.length];
+  return a + '-' + b + '-' + (1000 + n[2] % 9000);
 }
 
 function esc(t) {
