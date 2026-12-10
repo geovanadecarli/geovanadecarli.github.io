@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" style="background:#0d0806">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F3E6DA">
+<meta name="theme-color" content="#0d0806">
 
 <script>
 /* ================================================================
@@ -85,99 +85,158 @@ const LOJA = {
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Cormorant+Garamond:wght@500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
 
 <style>
+/* Mesma identidade do site de links e do museu: marrom profundo, vidro, ouro.
+   Rosa e azul só em detalhes. Cada tela é uma peça emoldurada. */
 :root{
-  --creme:#F3E6DA; --papel:#FFFBF7; --tinta:#3A2A24; --suave:#7E6458;
-  --rosa:#B24A6E; --ouro:#E9C46A; --ouro-escuro:#6B4E0E; --linha:#E6D3C4;
-  --noite:#2A1640; --noite-2:#3A2257; --lilas:#CDB6E8;
+  --fundo:#0d0806; --fundo-2:#1b110b; --madeira:#2b1b12;
+  --creme:#f4ead8; --creme-2:rgba(244,234,216,.74); --creme-3:rgba(244,234,216,.52);
+  --ouro:#d4af62; --ouro-claro:#f1d996; --ouro-escuro:#a98240;
+  --rosa:#eaa8bc; --azul:#a6c6e8;
+  --vidro:rgba(255,231,198,.055); --vidro-2:rgba(255,231,198,.09); --borda:rgba(212,175,98,.28);
+  --moldura:linear-gradient(140deg,#8a6a32,#e9cf8a 30%,#9c7a3c 55%,#f1d996 80%,#7a5a2c);
+  --serif:'Cormorant Garamond',Georgia,serif; --sans:Jost,system-ui,sans-serif; --assinatura:'Pinyon Script','Cormorant Garamond',cursive;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--fundo)}
 body{
-  background-color:var(--creme);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .24 0 0 0 0 .18 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  color:var(--tinta); font:400 16px/1.5 Jost,system-ui,sans-serif; min-height:100vh;
+  color:var(--creme); font:400 16px/1.55 var(--sans); min-height:100vh;
+  background:
+    radial-gradient(90% 34% at 50% -4%, rgba(255,198,134,.18), rgba(255,198,134,0) 70%),
+    linear-gradient(180deg, #1d120c 0%, #120b07 30%, var(--fundo) 100%);
+  background-color:var(--fundo);
 }
-main{max-width:560px;margin:0 auto;padding:18px 16px 32px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .8 0 0 0 0 .6 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{position:relative;z-index:1;max-width:600px;margin:0 auto;
+  padding:calc(14px + env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) calc(36px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px))}
 a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
-.toque{transition:transform .16s ease-out}
+:focus-visible{outline:1.5px solid var(--ouro-claro);outline-offset:3px}
+.folha{background:linear-gradient(100deg,#a98240 0%,#f5e2a6 36%,#c9a052 56%,#f1d996 78%,#a98240 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.toque{transition:transform .2s var(--ease)}
 .toque:active{transform:scale(.97)}
-:focus-visible{outline:2px solid #5F87AE;outline-offset:3px}
+.rotulo{display:block;font:500 10.5px/1.2 var(--sans);letter-spacing:.24em;text-transform:uppercase}
 
-.voltar{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--suave);padding:8px 0}
-.topo{text-align:center;margin-top:10px}
-h1{font:500 42px/1 'Cormorant Garamond',Georgia,serif}
-h1 span{color:var(--ouro-escuro)}
-.assin{font:500 26px/1.1 Caveat,cursive;color:var(--rosa);margin-top:2px}
-.intro{font-size:15px;color:var(--suave);margin:10px auto 0;max-width:320px}
+/* topo */
+.voltar{display:inline-flex;align-items:center;gap:8px;padding:10px 14px 10px 10px;margin-left:-6px;border-radius:999px;
+  font:500 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--ouro-claro)}
+.voltar svg{width:15px;height:15px}
+.topo{text-align:center;margin-top:18px}
+.topo .rotulo{color:var(--rosa)}
+h1{font:italic 500 56px/1 var(--serif);margin-top:8px;padding-bottom:4px}
+.assin{font:400 26px/1.1 var(--assinatura);color:var(--creme-2);margin-top:4px}
+.ornamento{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px auto;width:200px}
+.ornamento i{flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,98,0),var(--ouro),rgba(212,175,98,0))}
+.ornamento b{width:7px;height:7px;transform:rotate(45deg);flex:none}
+.ornamento b:first-child{background:var(--rosa)} .ornamento b:last-child{background:var(--azul)}
+.intro{font:italic 400 20px/1.35 var(--serif);color:var(--creme);max-width:360px;margin:0 auto}
 
-.progresso{margin:22px auto 0;max-width:340px}
-.progresso p{font-size:14px;display:flex;justify-content:space-between}
-.progresso b{font-weight:500}
-.barra{height:8px;border-radius:8px;background:var(--linha);margin-top:6px;overflow:hidden}
-.barra i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--rosa),var(--ouro))}
-.envio{font-size:13px;color:var(--suave);text-align:center;margin-top:14px}
+/* faixa de informações em vidro */
+.painel{margin:24px auto 0;max-width:420px;padding:16px 18px 15px;border-radius:16px;
+  background:var(--vidro);border:1px solid var(--borda);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:0 1px 0 rgba(255,236,205,.06) inset, 0 10px 26px rgba(0,0,0,.28)}
+.contagem{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.contagem .num{font:500 30px/1 var(--serif);color:var(--ouro-claro)}
+.contagem .num small{font:400 15px var(--sans);color:var(--creme-3);margin-left:4px}
+.contagem .lado{font-size:13px;color:var(--creme-2);text-align:right}
+.barra{height:2px;background:rgba(244,234,216,.12);margin-top:12px;border-radius:2px;overflow:hidden}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,#a98240,#f1d996)}
+.envio{font-size:13px;color:var(--creme-2);margin-top:12px;text-align:center;text-wrap:balance}
+.envio::before{content:"";display:inline-block;width:5px;height:5px;transform:rotate(45deg);background:var(--azul);margin:0 9px 2px 0;vertical-align:middle}
 
-.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
-.tela{border:0;background:none;text-align:left;cursor:pointer;padding:0}
-.quadro{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--papel);
-  box-shadow:0 3px 10px rgba(58,42,36,.12)}
-.quadro img{width:100%;height:100%;object-fit:cover;display:block}
-.tela .nome{display:block;font-size:13px;font-weight:500;margin-top:6px;line-height:1.2}
-.tela .preco{display:block;font-size:12px;color:var(--suave)}
-.selo{position:absolute;left:6px;top:6px;font-size:11px;font-weight:500;padding:2px 7px;border-radius:20px;background:#fff;color:var(--rosa)}
-.selo.vendida{left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;background:var(--rosa);color:#fff;font-size:11px;letter-spacing:.08em;padding:4px 9px 4px 6px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.selo.vendida svg{width:14px;height:14px;flex:none}
-.vendida-img img{filter:brightness(.55) saturate(.85)}
-.semfoto{display:grid;place-items:center;height:100%;background:var(--noite);color:var(--ouro);font-size:12px;text-align:center;padding:8px}
+/* catálogo: 3 por fileira */
+.secao{display:flex;align-items:center;gap:14px;margin:34px 0 16px}
+.secao i{flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,98,0),rgba(212,175,98,.45))}
+.secao i:last-child{background:linear-gradient(90deg,rgba(212,175,98,.45),rgba(212,175,98,0))}
+.secao .rotulo{color:var(--ouro-claro)}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px}
+.tela{border:0;background:none;text-align:center;cursor:pointer;padding:0;min-width:0}
+.quadro{position:relative;aspect-ratio:1;padding:3px;border-radius:3px;background:var(--moldura);
+  box-shadow:0 12px 22px rgba(0,0,0,.5), 0 2px 4px rgba(0,0,0,.4)}
+.quadro img,.quadro .semfoto{width:100%;height:100%;object-fit:cover;display:block;border-radius:1px;background:var(--madeira)}
+.tela .n{display:block;font:500 9.5px var(--sans);letter-spacing:.2em;color:var(--creme-3);margin-top:10px}
+.tela .nome{display:block;font:500 17px/1.15 var(--serif);color:var(--creme);margin-top:2px;overflow-wrap:anywhere}
+.tela .preco{display:block;font:500 13px/1.3 var(--sans);color:var(--ouro-claro);margin-top:2px;letter-spacing:.02em}
+@media (hover:hover){.tela:not(.breve):hover .quadro{transform:translateY(-3px);box-shadow:0 18px 30px rgba(0,0,0,.55)}}
+.quadro{transition:transform .3s var(--ease), box-shadow .3s var(--ease)}
 
-.breve .quadro{background:var(--noite);display:grid;place-items:center;box-shadow:none}
-.breve .quadro::after{content:"";position:absolute;inset:0;border-radius:12px;border:1px solid var(--noite-2)}
-.estrela{color:var(--ouro);font-size:20px;line-height:1;opacity:.85}
-.breve .num{position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--lilas)}
-.breve .nome{color:var(--suave);font-weight:400}
-@media (prefers-reduced-motion:no-preference){
-  .estrela{animation:brilha 3.2s ease-in-out infinite}
-  @keyframes brilha{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
-}
+.selo{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap;
+  font:500 9px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;padding:5px 8px 5px 9px;border-radius:999px;
+  background:rgba(13,8,6,.72);border:1px solid rgba(241,217,150,.5);color:var(--ouro-claro);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.selo.reservada{color:var(--azul);border-color:rgba(166,198,232,.55)}
+.vendida-img img{filter:brightness(.5) saturate(.7)}
+.semfoto{display:grid!important;place-items:center;color:var(--creme-3);font:italic 400 14px/1.2 var(--serif)}
 
-.avise{display:block;margin:30px auto 0;max-width:340px;text-align:center;background:var(--noite);color:#F3E9FF;
-  padding:16px 18px;border-radius:18px}
-.avise small{display:block;color:var(--lilas);font-size:13px}
-footer{text-align:center;font-size:12px;color:var(--suave);margin-top:24px}
+/* vagas em breve: vidro vazio esperando a peça */
+.breve .quadro{background:none;padding:0;box-shadow:none;border-radius:3px;
+  border:1px solid rgba(212,175,98,.22);background:linear-gradient(160deg,rgba(255,231,198,.05),rgba(255,231,198,.015));
+  display:grid;place-items:center}
+.breve .quadro::before{content:"";position:absolute;inset:7px;border:1px solid rgba(212,175,98,.09);border-radius:1px}
+.breve .marca{font:italic 400 24px/1 var(--serif);color:rgba(241,217,150,.42)}
+.breve .n{color:rgba(244,234,216,.34)}
+.breve .nome{font:italic 400 15px/1.15 var(--serif);color:var(--creme-3);margin-top:8px}
+
+/* aviso */
+.avise{display:block;margin:40px auto 0;max-width:420px;text-align:center;padding:22px 20px 20px;border-radius:16px;
+  background:var(--vidro);border:1px solid var(--borda);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.avise .rotulo{color:var(--azul)}
+.avise strong{display:block;font:500 24px/1.15 var(--serif);margin-top:6px}
+.avise small{display:block;font-size:13.5px;color:var(--creme-2);margin-top:4px}
+.avise .botao{display:inline-flex;margin-top:14px;padding:11px 22px;border-radius:999px;border:1px solid rgba(241,217,150,.6);
+  font:500 12px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ouro-claro)}
+footer{text-align:center;font-size:12px;color:var(--creme-3);margin-top:30px;letter-spacing:.04em}
+footer .assinatura{display:block;font:400 26px/1 var(--assinatura);margin-bottom:8px}
 
 /* detalhe da tela */
 dialog{border:0;padding:0;width:100%;max-width:480px;margin:auto auto 0;border-radius:22px 22px 0 0;
-  background:var(--papel);color:var(--tinta);max-height:92vh;overflow:auto}
-@media (min-width:600px){dialog{margin:auto;border-radius:22px}}
-dialog::backdrop{background:rgba(30,20,16,.6)}
-.fechar{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;
-  background:rgba(255,255,255,.9);font-size:22px;line-height:1;cursor:pointer;z-index:2}
-.carrossel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  background:linear-gradient(180deg,#22160f,#140c08);color:var(--creme);max-height:94vh;max-height:94dvh;overflow:auto;
+  border:1px solid var(--borda);border-bottom:0;box-shadow:0 -20px 60px rgba(0,0,0,.6)}
+@media (min-width:600px){dialog{margin:auto;border-radius:20px;border-bottom:1px solid var(--borda)}}
+dialog::backdrop{background:rgba(8,5,3,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.fechar{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:50%;cursor:pointer;z-index:2;
+  display:grid;place-items:center;background:rgba(13,8,6,.6);border:1px solid var(--borda);color:var(--ouro-claro);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.fechar svg{width:16px;height:16px}
+.palco{padding:22px 22px 0}
+.palco .moldura{padding:4px;border-radius:3px;background:var(--moldura);box-shadow:0 20px 40px rgba(0,0,0,.55)}
+.carrossel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:1px}
 .carrossel::-webkit-scrollbar{display:none}
-.carrossel img{flex:0 0 100%;width:100%;aspect-ratio:1;object-fit:cover;scroll-snap-align:center}
-.pontos{display:flex;justify-content:center;gap:6px;margin-top:10px}
-.pontos i{width:6px;height:6px;border-radius:50%;background:var(--linha)}
-.pontos i.on{background:var(--rosa)}
-.info{padding:16px 20px 24px}
-.info .n{font-size:13px;color:var(--suave)}
-.info h2{font:500 30px/1.1 'Cormorant Garamond',Georgia,serif;margin-top:2px}
-.info .valor{font-size:22px;font-weight:500;color:var(--rosa);margin-top:6px}
-.info .medidas{font-size:14px;color:var(--suave)}
-.info .desc{font-size:15px;margin-top:12px}
-.comprar{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;background:var(--rosa);color:#fff;
-  font-size:18px;font-weight:500;padding:17px;border-radius:46px 38px 50px 34px / 40px 48px 36px 44px;
-  box-shadow:0 8px 22px rgba(178,74,110,.28)}
-.comprar svg{width:22px;height:22px}
-.info .envio{margin-top:10px}
-.breve-info{background:var(--noite);color:#F3E9FF;text-align:center;padding:40px 22px 28px}
-.breve-info .estrela{font-size:44px;display:block;margin-bottom:12px}
-.breve-info h2{font:500 30px/1.1 'Cormorant Garamond',Georgia,serif}
-.breve-info p{color:var(--lilas);font-size:15px;margin-top:8px}
-.breve-info .comprar{background:var(--ouro);color:#3D2C05;box-shadow:none}
+.carrossel img{flex:0 0 100%;width:100%;aspect-ratio:1;object-fit:cover;scroll-snap-align:center;display:block;background:var(--madeira)}
+.pontos{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.pontos i{width:6px;height:6px;transform:rotate(45deg);background:rgba(244,234,216,.2)}
+.pontos i.on{background:var(--ouro-claro)}
+.info{padding:18px 22px 26px;text-align:center}
+.info .rotulo{color:var(--rosa)}
+.info h2{font:italic 500 36px/1.05 var(--serif);margin-top:6px}
+.info .valor{font:500 30px/1 var(--serif);color:var(--ouro-claro);margin-top:10px}
+.info .medidas{font-size:13px;color:var(--creme-3);margin-top:6px;letter-spacing:.04em}
+.info .desc{font-size:15px;color:var(--creme-2);margin:14px auto 0;max-width:380px}
+.comprar{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:20px;padding:17px 20px;border-radius:999px;overflow:hidden;
+  background:linear-gradient(180deg,#f3dc9c 0%,#d9b766 48%,#c39a4c 100%);color:#24160b;
+  font:500 15px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;
+  box-shadow:0 1px 0 rgba(255,248,225,.7) inset, 0 -2px 0 rgba(90,60,20,.35) inset, 0 12px 26px rgba(0,0,0,.45)}
+.comprar svg{width:20px;height:20px;flex:none}
+.info .envio{margin-top:12px}
+.breve-info{text-align:center;padding:52px 24px 30px}
+.breve-info .moldura-vazia{width:150px;aspect-ratio:1;margin:0 auto 18px;display:grid;place-items:center;border-radius:3px;
+  border:1px solid rgba(212,175,98,.3);background:linear-gradient(160deg,rgba(255,231,198,.06),rgba(255,231,198,.015));
+  font:italic 400 40px var(--serif);color:rgba(241,217,150,.55)}
+.breve-info h2{font:italic 500 32px/1.1 var(--serif)}
+.breve-info p{color:var(--creme-2);font-size:15px;margin:8px auto 0;max-width:320px}
+
+@media (prefers-reduced-motion:no-preference){
+  .sobe{animation:sobe .8s var(--ease) both}
+  @keyframes sobe{from{opacity:0;transform:translateY(14px)}}
+  dialog[open]{animation:abre .45s var(--ease)}
+  @keyframes abre{from{opacity:0;transform:translateY(24px)}}
+}
 </style>
 </head>
 <body>
@@ -188,6 +247,9 @@ dialog::backdrop{background:rgba(30,20,16,.6)}
 (function(){
   var L = LOJA, app = document.getElementById('app'), dlg = document.getElementById('detalhe');
   var zapIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>';
+  var voltarIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+  var fecharIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  var ornamento = '<div class="ornamento" aria-hidden="true"><b></b><i></i><b></b></div>';
 
   function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function zap(msg){return 'https://wa.me/'+L.whatsapp+'?text='+encodeURIComponent(msg)}
@@ -198,44 +260,52 @@ dialog::backdrop{background:rgba(30,20,16,.6)}
   var usadas = 0;
   L.telas.forEach(function(t){ usadas += (t.ocupa || 1); });
   var pct = Math.min(100, Math.round(usadas / L.total * 100));
+  var dois = function(n){ return (n < 10 ? '0' : '') + n; };
 
   var h = '';
-  h += '<a class="voltar" href="'+esc(L.voltarPara)+'">← Geovana De Carli</a>';
-  h += '<header class="topo"><h1>Mini <span>telas</span></h1>'+
-       '<p class="assin">'+esc(L.assinatura)+'</p>'+
-       '<p class="intro">'+L.total+' mini telas de '+esc(L.tamanho)+', cada uma única. Toque numa tela para ver de perto.</p></header>';
-  h += '<div class="progresso"><p><span><b>'+usadas+' de '+L.total+'</b> já nasceram</span><span>'+(L.total-usadas)+' em breve</span></p>'+
-       '<div class="barra"><i style="width:'+pct+'%"></i></div></div>';
-  h += '<p class="envio">'+esc(L.envio)+'</p>';
+  h += '<a class="voltar" href="'+esc(L.voltarPara)+'">'+voltarIcon+'Geovana De Carli</a>';
+  h += '<header class="topo sobe"><span class="rotulo">Coleção</span>'+
+       '<h1 class="folha">'+esc(L.nome)+'</h1>'+
+       '<p class="assin">'+esc(L.assinatura)+'</p>'+ornamento+
+       '<p class="intro">'+L.total+' peças únicas de '+esc(L.tamanho)+', pintadas à mão com espátula. Toque numa tela para ver de perto.</p></header>';
+  h += '<div class="painel sobe" style="animation-delay:120ms">'+
+         '<div class="contagem"><span class="num">'+dois(usadas)+'<small>de '+L.total+' já criadas</small></span><span class="lado">'+(L.total-usadas)+' em breve</span></div>'+
+         '<div class="barra"><i style="width:'+pct+'%"></i></div>'+
+         '<p class="envio">'+esc(L.envio)+'</p>'+
+       '</div>';
 
+  h += '<div class="secao" aria-hidden="true"><i></i><span class="rotulo">Catálogo</span><i></i></div>';
   h += '<div class="grade">';
   L.telas.forEach(function(t,i){
     var vendida = t.status === 'vendida', reservada = t.status === 'reservada';
-    var selo = vendida ? '<span class="selo vendida"><svg viewBox="0 0 24 24" fill="none" stroke="#F2CF7A" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>VENDIDA</span>' : reservada ? '<span class="selo">reservada</span>' : '';
+    var selo = vendida ? '<span class="selo">Vendida</span>' : reservada ? '<span class="selo reservada">Reservada</span>' : '';
     var img = t.fotos.length
       ? '<img src="'+esc(t.fotos[0])+'" alt="'+esc(t.nome)+'" loading="'+(i<6?'eager':'lazy')+'" decoding="async" width="240" height="240">'
       : '<div class="semfoto">foto<br>em breve</div>';
-    h += '<button class="tela toque" type="button" data-i="'+i+'">'+
+    h += '<button class="tela toque sobe" style="animation-delay:'+(180+i*50)+'ms" type="button" data-i="'+i+'">'+
          '<div class="quadro'+(vendida?' vendida-img':'')+'">'+img+selo+'</div>'+
-         '<span class="nome">'+esc(t.nome)+'</span><span class="preco">'+(vendida?'vendida':esc(t.preco))+'</span></button>';
+         '<span class="n">Nº '+esc(t.numero)+'</span>'+
+         '<span class="nome">'+esc(t.nome)+'</span><span class="preco">'+(vendida?'Vendida':esc(t.preco))+'</span></button>';
   });
   for (var n = usadas + 1; n <= L.total; n++) {
-    var num = (n < 10 ? '0' : '') + n;
-    h += '<button class="tela breve toque" type="button" data-breve="'+num+'">'+
-         '<div class="quadro"><span class="estrela" style="animation-delay:'+((n*0.37)%3).toFixed(2)+'s" aria-hidden="true">✦</span>'+
-         '<span class="num">nº '+num+'</span></div><span class="nome">em breve</span></button>';
+    var num = dois(n);
+    h += '<button class="tela breve toque" type="button" data-breve="'+num+'" aria-label="Mini tela nº '+num+', em breve">'+
+         '<div class="quadro"><span class="marca" aria-hidden="true">'+num+'</span></div>'+
+         '<span class="nome">em breve</span></button>';
   }
   h += '</div>';
 
   h += '<a class="avise toque" href="'+zap(L.mensagemAvise)+'" target="_blank" rel="noopener" data-clique="avise">'+
-       'Quero ser avisada das próximas<small>Te aviso no WhatsApp quando nascer uma nova</small></a>';
-  h += '<footer>© '+new Date().getFullYear()+' Geovana De Carli · feito à mão em Curitiba</footer>';
+       '<span class="rotulo">Novidades</span><strong>Quero ser avisada das próximas</strong>'+
+       '<small>Te aviso no WhatsApp quando nascer uma nova</small><span class="botao">Avise-me</span></a>';
+  h += '<footer><span class="assinatura folha">Geovana De Carli</span>© '+new Date().getFullYear()+' · feito à mão em Curitiba</footer>';
   app.innerHTML = h;
 
   // abrir detalhe
   function abrir(html){
-    dlg.innerHTML = '<button class="fechar" type="button" aria-label="Fechar">×</button>' + html;
+    dlg.innerHTML = '<button class="fechar" type="button" aria-label="Fechar">'+fecharIcon+'</button>' + html;
     dlg.showModal();
+    dlg.scrollTop = 0;
     var car = dlg.querySelector('.carrossel'), pts = dlg.querySelectorAll('.pontos i');
     if (car && pts.length) car.addEventListener('scroll', function(){
       var k = Math.round(car.scrollLeft / car.clientWidth);
@@ -249,12 +319,12 @@ dialog::backdrop{background:rgba(30,20,16,.6)}
       var t = L.telas[b.dataset.i], vendida = t.status === 'vendida';
       var msg = vendida ? preencher(L.mensagemVendida,t) : (t.mensagem || preencher(L.mensagemComprar,t));
       var fotos = t.fotos.length
-        ? '<div class="carrossel">'+t.fotos.map(function(f,j){return '<img src="'+esc(f)+'" alt="'+esc(t.nome)+' foto '+(j+1)+'">'}).join('')+'</div>'+
-          (t.fotos.length > 1 ? '<div class="pontos">'+t.fotos.map(function(f,j){return '<i'+(j?'':' class="on"')+'></i>'}).join('')+'</div>' : '')
-        : '<div class="breve-info" style="padding:60px 20px"><span class="estrela">✦</span><p>foto em breve</p></div>';
+        ? '<div class="palco"><div class="moldura"><div class="carrossel">'+t.fotos.map(function(f,j){return '<img src="'+esc(f)+'" alt="'+esc(t.nome)+' foto '+(j+1)+'">'}).join('')+'</div></div>'+
+          (t.fotos.length > 1 ? '<div class="pontos">'+t.fotos.map(function(f,j){return '<i'+(j?'':' class="on"')+'></i>'}).join('')+'</div>' : '')+'</div>'
+        : '<div class="breve-info"><div class="moldura-vazia">'+esc(t.numero)+'</div><p>foto em breve</p></div>';
       abrir(fotos+
-        '<div class="info"><p class="n">Mini tela nº '+esc(t.numero)+(t.status==='reservada'?' · reservada':'')+'</p>'+
-        '<h2>'+esc(t.nome)+'</h2>'+
+        '<div class="info"><span class="rotulo">Mini tela nº '+esc(t.numero)+(t.status==='reservada'?' · reservada':'')+'</span>'+
+        '<h2 class="folha">'+esc(t.nome)+'</h2>'+
         '<p class="valor">'+(vendida?'Vendida':esc(t.preco))+'</p>'+
         '<p class="medidas">'+esc(L.tamanho)+' · peça única</p>'+
         '<p class="desc">'+esc(t.descricao)+'</p>'+
@@ -264,8 +334,9 @@ dialog::backdrop{background:rgba(30,20,16,.6)}
       return;
     }
     if (b && b.dataset.breve) {
-      abrir('<div class="breve-info"><span class="estrela">✦</span>'+
-        '<h2>Mini tela nº '+b.dataset.breve+'</h2>'+
+      abrir('<div class="breve-info"><div class="moldura-vazia">'+b.dataset.breve+'</div>'+
+        '<span class="rotulo" style="color:var(--rosa)">Em criação</span>'+
+        '<h2 class="folha" style="margin-top:6px">Mini tela nº '+b.dataset.breve+'</h2>'+
         '<p>Esta tela ainda está sendo criada. Quer ser a primeira a ver quando ela nascer?</p>'+
         '<a class="comprar toque" href="'+zap(L.mensagemAvise)+'" target="_blank" rel="noopener" data-clique="avise-'+b.dataset.breve+'">'+
           '<span>Quero ser avisada</span></a></div>');
