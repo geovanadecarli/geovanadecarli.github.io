@@ -20,6 +20,7 @@
 
 <script src="js/supabase-2.45.4.js"></script>
 <script src="js/comum.js"></script>
+<script src="js/campos-extra.js"></script>
 <script src="js/maas.js"></script>
 <script>
 (function () {
@@ -182,7 +183,7 @@
   }
 
   function telaTrilha() {
-    exAtual = null; maasCtl = null; pararPoll(); app.classList.remove('largo');
+    exAtual = null; maasCtl = null; pararPoll(); app.classList.remove('largo'); document.body.classList.remove('sem-rolar');
     /* durante a aula: o que a Geovana liberar aparece sozinho */
     clearInterval(trilhaTimer);
     trilhaTimer = setInterval(async function () {
@@ -202,7 +203,8 @@
       var tudo = exs.length && exs.every(function (e) { var p = progresso(e.conteudo, respostas[e.id] && respostas[e.id].dados); return p.total && p.feitos >= p.total; });
       h += '<div class="passo sobe" style="animation-delay:' + (i * 60) + 'ms"><div class="estrela ' + (exs.length ? 'on' : 'off' + (individual ? ' trancada' : '')) + '" aria-hidden="true">' + (exs.length ? '★' : (individual ? '🔒' : '☆')) + '</div><div class="x">' +
         '<b>Sessão ' + (s.exibir || s.numero) + (s.titulo ? ' · ' + esc(s.titulo) : '') + '</b>' +
-        '<small>' + (exs.length ? (tudo ? 'tudo respondido' : exs.length + (exs.length > 1 ? ' atividades liberadas' : ' atividade liberada')) : 'em breve') + '</small>';
+        '<small>' + (exs.length ? (tudo ? 'tudo respondido' : exs.length + (exs.length > 1 ? ' atividades liberadas' : ' atividade liberada')) : (s.slides ? 'slides da aula disponíveis' : 'em breve')) + '</small>' +
+        (s.slides ? '<a class="slides-link" href="#slides=' + s.numero + '">📑 Slides da aula</a>' : '');
       if (exs.length) {
         h += '<div class="lista-ex">';
         exs.forEach(function (e) {
@@ -217,6 +219,83 @@
     h += '</div>' + rodape();
     app.innerHTML = h;
     $('#bSair').onclick = sair;
+  }
+
+  /* ---------- slides da aula (PDF que a Geovana envia no painel) ---------- */
+  var pdfjsCarregando = null;
+  function carregarPdfjs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfjsCarregando) return pdfjsCarregando;
+    pdfjsCarregando = new Promise(function (ok, erro) {
+      var sc = document.createElement('script');
+      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      sc.onload = function () {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        ok(window.pdfjsLib);
+      };
+      sc.onerror = function () { pdfjsCarregando = null; erro(new Error('não carregou o leitor de PDF')); };
+      document.head.appendChild(sc);
+    });
+    return pdfjsCarregando;
+  }
+  async function telaSlides(n) {
+    var s = sessoes.filter(function (x) { return x.numero === n; })[0];
+    if (!s || !s.slides) { location.hash = ''; return; }
+    exAtual = { id: '__slides' }; clearInterval(trilhaTimer); pararPoll(); app.classList.remove('largo');
+    app.innerHTML = '<div class="cabeca" style="padding-bottom:8px"><h1 style="font-size:24px">Sessão ' + (s.exibir || s.numero) + (s.titulo ? ' · ' + esc(s.titulo) : '') + '</h1><div class="sub">slides da aula</div></div>' +
+      '<div class="folha sobe"><a class="voltar" href="#">← voltar para a trilha</a>' +
+      '<div class="slides-vis" id="sv"><div class="slides-palco" id="spalco"><p class="miudo" style="padding:30px">Abrindo os slides…</p></div>' +
+      '<div class="slides-barra"><button type="button" id="sAnt" aria-label="Slide anterior">←</button><span class="pg" id="sPg"></span><button type="button" id="sProx" aria-label="Próximo slide">→</button>' +
+      '<span style="display:flex;gap:6px"><button type="button" id="sMenos" aria-label="Diminuir zoom">−</button><button type="button" id="sMais" aria-label="Aumentar zoom">+</button><button type="button" id="sCheio">⤢ tela cheia</button></span></div></div>' +
+      '<p style="margin-top:14px"><a class="btn leve peq" id="sBaixar" href="#" target="_blank" rel="noopener">Baixar slides (PDF)</a></p></div>' + rodape();
+    window.scrollTo(0, 0);
+    try {
+      var u = await sb.storage.from('slides').createSignedUrl(s.slides, 3600);
+      if (u.error) throw u.error;
+      var d = await sb.storage.from('slides').createSignedUrl(s.slides, 3600, { download: 'Slides Sessão ' + (s.exibir || s.numero) + '.pdf' });
+      if (d.data) $('#sBaixar').href = d.data.signedUrl;
+      var lib = await carregarPdfjs();
+      var pdf = await lib.getDocument(u.data.signedUrl).promise;
+      var pg = 1, zoom = 1, palco = $('#spalco');
+      var desenhando = false;
+      async function desenhar() {
+        if (!$('#spalco')) return;
+        if (desenhando) { desenhar.de_novo = true; return; }
+        desenhando = true;
+        var page = await pdf.getPage(pg);
+        var base = page.getViewport({ scale: 1 }), larg = Math.max(200, palco.clientWidth - 4);
+        var alt = $('#sv').classList.contains('cheio') ? palco.clientHeight - 4 : Infinity;
+        var esc1 = Math.min(larg / base.width, alt / base.height) * zoom, dpr = window.devicePixelRatio || 1;
+        var vp = page.getViewport({ scale: esc1 * dpr });
+        var cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+        cv.style.width = Math.round(vp.width / dpr) + 'px'; cv.style.height = Math.round(vp.height / dpr) + 'px';
+        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+        palco.innerHTML = ''; palco.appendChild(cv);
+        $('#sPg').textContent = pg + ' / ' + pdf.numPages;
+        desenhando = false;
+        if (desenhar.de_novo) { desenhar.de_novo = false; desenhar(); }
+      }
+      function ir(k) { var n2 = Math.max(1, Math.min(pdf.numPages, pg + k)); if (n2 !== pg) { pg = n2; desenhar(); } }
+      $('#sAnt').onclick = function () { ir(-1); };
+      $('#sProx').onclick = function () { ir(1); };
+      $('#sMais').onclick = function () { zoom = Math.min(3, zoom + 0.25); desenhar(); };
+      $('#sMenos').onclick = function () { zoom = Math.max(1, zoom - 0.25); desenhar(); };
+      $('#sCheio').onclick = function () {
+        var sv = $('#sv'), on = !sv.classList.contains('cheio');
+        sv.classList.toggle('cheio', on); document.body.classList.toggle('sem-rolar', on);
+        this.textContent = on ? '× sair' : '⤢ tela cheia'; desenhar();
+      };
+      var x0 = null;
+      palco.addEventListener('touchstart', function (e) { x0 = e.touches.length === 1 && zoom === 1 ? e.touches[0].clientX : null; }, { passive: true });
+      palco.addEventListener('touchend', function (e) {
+        if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 50) ir(dx < 0 ? 1 : -1);
+      });
+      document.onkeydown = function (e) { if (!$('#sv')) return; if (e.key === 'ArrowRight') ir(1); if (e.key === 'ArrowLeft') ir(-1); };
+      desenhar();
+    } catch (e) {
+      var p2 = $('#spalco'); if (p2) p2.innerHTML = '<p class="miudo" style="padding:20px">Não consegui abrir os slides aqui. ' + esc(msgErro(e)) + ' Use o botão "Baixar slides".</p>';
+    }
   }
 
   /* ---------- exercício ---------- */
@@ -245,7 +324,7 @@
       '<div class="salvo" id="salvo" role="status">' + (respostas[id] ? 'salvo ✓' : '') + '</div>' +
       '<div id="com"></div>' +
       '<div class="navex">' + (ant ? '<a class="btn leve peq" href="#ex=' + encodeURIComponent(ant.id) + '">← anterior</a>' : '<span></span>') +
-      (prox ? '<a class="btn peq" href="#ex=' + encodeURIComponent(prox.id) + '">próxima →</a>' : '<a class="btn peq" href="#">voltar para a trilha</a>') + '</div>' +
+      (prox ? '<a class="btn peq" href="#ex=' + encodeURIComponent(prox.id) + '">Salvar e continuar →</a>' : '<a class="btn peq" href="#">voltar para a trilha</a>') + '</div>' +
       '</div>' + rodape();
     mostrarComentario();
     window.scrollTo(0, 0);
@@ -330,8 +409,9 @@
   /* ---------- rotas ---------- */
   function rota() {
     if (!eu || !aluno) return;
-    var m = location.hash.match(/^#ex=(.+)$/);
-    if (m) telaExercicio(decodeURIComponent(m[1])); else telaTrilha();
+    $$('.diag-ed').forEach(function (m) { m.parentNode.removeChild(m); }); document.body.classList.remove('sem-rolar', 'imprimindo-diag');
+    var m = location.hash.match(/^#ex=(.+)$/), sl = location.hash.match(/^#slides=(\d+)$/);
+    if (m) telaExercicio(decodeURIComponent(m[1])); else if (sl) telaSlides(Number(sl[1])); else telaTrilha();
   }
   window.addEventListener('hashchange', function () {
     if (salvarTimer && exAtual) { clearTimeout(salvarTimer); var f = $('#fEx'); if (f) salvar(exAtual, lerCampos(f)); }

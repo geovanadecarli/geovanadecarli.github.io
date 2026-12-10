@@ -63,6 +63,7 @@
 
 <script src="js/supabase-2.45.4.js"></script>
 <script src="js/comum.js"></script>
+<script src="js/campos-extra.js"></script>
 <script src="js/maas.js"></script>
 <script>
 (function () {
@@ -256,15 +257,54 @@
     }
     var h = '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Aula ao vivo · ' + esc(t.nome) + '</h2><span class="vivo">atualiza sozinho</span>' +
       '<select class="sel-sessao" id="selSessao" style="margin-left:auto">' + comEx.map(function (s) { return '<option value="' + s.numero + '"' + (s.numero === sessaoVivo ? ' selected' : '') + '>Sessão ' + s.numero + ' · ' + esc(s.titulo) + '</option>'; }).join('') + '</select></div>';
-    h += '<div id="vivoCorpo">' + corpoVivo() + '</div>';
+    h += blocoSlides(sessaoVivo) + '<div id="vivoCorpo">' + corpoVivo() + '</div>';
     app.innerHTML = h;
     $('#selSessao').onchange = function () { sessaoVivo = Number(this.value); telaVivo(); };
+    ligarSlides(sessaoVivo);
     ligarVivo();
     clearInterval(vivoTimer);
     vivoTimer = setInterval(async function () {
       if (document.hidden || !$('#vivoCorpo')) return;
       if (await recarregarRespostas()) { $('#vivoCorpo').innerHTML = corpoVivo(); ligarVivo(); }
     }, 6000);
+  }
+  /* slides da aula: um PDF por sessão, que aparece na trilha dos participantes */
+  function blocoSlides(n) {
+    var s = sessoesTodas.filter(function (x) { return x.numero === n; })[0];
+    if (!s) return '';
+    if (!('slides' in s)) return '<p class="miudo" style="margin:10px 0">Para enviar os slides, rode antes o arquivo sessao-02.sql no Supabase.</p>';
+    return '<div class="slides-adm" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0;padding:10px 14px;border:1px solid #E8D4A8;border-radius:14px;background:#FBF3E2">' +
+      '<span>📑 <b>Slides da Sessão ' + (s.exibir || s.numero) + ':</b> ' + (s.slides ? 'enviados ✓ (os participantes já veem na trilha)' : 'ainda não enviados') + '</span>' +
+      '<label class="btn peq ' + (s.slides ? 'leve' : 'ouro') + '" style="cursor:pointer"><input type="file" accept="application/pdf" id="slidesArq" hidden>' + (s.slides ? 'Trocar PDF' : 'Enviar PDF') + '</label>' +
+      (s.slides ? '<button class="btn peq leve" id="slidesTirar">Tirar slides</button>' : '') + '</div>';
+  }
+  function ligarSlides(n) {
+    var inp = $('#slidesArq'), s = sessoesTodas.filter(function (x) { return x.numero === n; })[0];
+    if (!inp || !s) return;
+    inp.onchange = async function () {
+      var f = inp.files[0]; inp.value = '';
+      if (!f) return;
+      if (f.type !== 'application/pdf') { alert('Escolha um arquivo PDF.'); return; }
+      if (f.size > 50 * 1024 * 1024) { alert('O PDF tem mais de 50 MB. Exporte com qualidade menor e tente de novo.'); return; }
+      toast('Enviando os slides…');
+      var nome = 'sessao-' + n + '-' + Date.now() + '.pdf';
+      var up = await sb.storage.from('slides').upload(nome, f, { contentType: 'application/pdf', upsert: false });
+      if (up.error) { alert('Não enviou: ' + msgErro(up.error)); return; }
+      var antigo = s.slides;
+      var r = await sb.from('sessoes').update({ slides: nome }).eq('numero', n);
+      if (r.error) { alert('Não salvou: ' + msgErro(r.error)); return; }
+      if (antigo) await sb.storage.from('slides').remove([antigo]);
+      s.slides = nome; toast('Slides enviados ✓'); telaVivo();
+    };
+    var t = $('#slidesTirar');
+    if (t) t.onclick = async function () {
+      if (!confirm('Tirar os slides desta sessão? Os participantes deixam de ver.')) return;
+      var antigo = s.slides;
+      var r = await sb.from('sessoes').update({ slides: null }).eq('numero', n);
+      if (r.error) { alert(msgErro(r.error)); return; }
+      await sb.storage.from('slides').remove([antigo]);
+      s.slides = null; telaVivo();
+    };
   }
   function corpoVivo() {
     var gente = daTurma(), h = '';
@@ -273,7 +313,7 @@
       var lib = libTurma(e.id, turmaId);
       h += '<div class="vivo-ex"><h3>' + esc(e.titulo) + ' <span class="miudo">· ' + esc(e.tipo) + '</span></h3>' +
         '<button class="btn peq ' + (lib ? 'leve' : '') + '" data-libvivo="' + esc(e.id) + '" data-on="' + (lib ? 0 : 1) + '">' + (lib ? '✓ liberado · bloquear' : 'Liberar para a turma') + '</button></div>';
-      h += '<div class="vivo-grade">';
+      h += votosVivo(e, gente) + '<div class="vivo-grade">';
       gente.forEach(function (a) {
         var r = respostas[chave(a.email, e.id)], corpo = '';
         if (ehMaas(e) && r) {
@@ -291,10 +331,21 @@
     });
     return h;
   }
+  /* contagem dos votos da turma (campos do tipo voto) */
+  function votosVivo(e, gente) {
+    return camposRespondiveis(e.conteudo).filter(function (c) { return c.tipo === 'voto'; }).map(function (c) {
+      var cont = {}, total = 0;
+      gente.forEach(function (a) { var r = respostas[chave(a.email, e.id)], v = r && r.dados && r.dados[c.id]; if (v) { cont[v] = (cont[v] || 0) + 1; total++; } });
+      return '<div class="vivo-votos" aria-label="Votos da turma">' + (c.opcoes || []).map(function (o) {
+        return '<span>' + esc(o.titulo) + ' <b>' + (cont[o.titulo] || 0) + '</b></span>';
+      }).join('') + '<span style="background:none;border:0">' + total + ' de ' + gente.length + ' votaram</span></div>';
+    }).join('');
+  }
   function camposResumo(e, dados) {
     return camposRespondiveis(e.conteudo).map(function (c) {
       var v = dados[c.id];
       if (!preenchido(v)) return '';
+      if (CAMPOS_EXTRA[c.tipo] && CAMPOS_EXTRA[c.tipo].resumo) v = CAMPOS_EXTRA[c.tipo].resumo(c, v);
       if (c.tipo === 'foto') v = (v.length || 0) + ' foto(s)';
       return '<p><b>' + esc(c.rotulo) + '</b><br>' + esc(Array.isArray(v) ? v.filter(preenchido).join(', ') : v) + '</p>';
     }).join('') || '<span class="vazio">começou a responder</span>';

@@ -62,12 +62,16 @@ function quando(iso) {
    Opcional no topo: conteudo.capa = { imagem, titulo, autor, detalhe }
    mostra a capa de um livro ou filme antes da introdução.
 -------------------------------------------------------------------- */
+/* tipos de campo extras (voto, blocos, agenda, diagnostico) ficam em js/campos-extra.js */
+var CAMPOS_EXTRA = window.CAMPOS_EXTRA || (window.CAMPOS_EXTRA = {});
+
 function camposRespondiveis(conteudo) {
   return ((conteudo && conteudo.campos) || []).filter(function (c) { return c.tipo !== 'info' && c.id; });
 }
 function preenchido(v) {
   if (v == null) return false;
-  if (Array.isArray(v)) return v.some(function (x) { return String(x || '').trim() !== ''; });
+  if (Array.isArray(v)) return v.some(function (x) { return x && typeof x === 'object' ? preenchido(x) : String(x || '').trim() !== ''; });
+  if (typeof v === 'object') return Object.keys(v).some(function (k) { return preenchido(v[k]); });
   return String(v).trim() !== '';
 }
 function progresso(conteudo, dados) {
@@ -75,8 +79,13 @@ function progresso(conteudo, dados) {
   if (conteudo && conteudo.componente === 'maas') return { feitos: dados && dados.concluido_em ? 1 : 0, total: 1 };
   var cs = camposRespondiveis(conteudo), n = 0;
   dados = dados || {};
-  cs.forEach(function (c) { if (preenchido(dados[c.id])) n++; });
-  return { feitos: n, total: cs.length };
+  var total = 0;
+  cs.forEach(function (c) {
+    var ex = CAMPOS_EXTRA[c.tipo];
+    if (ex && ex.prog) { var pp = ex.prog(c, dados[c.id]); n += pp.feitos; total += pp.total; return; }
+    total++; if (preenchido(dados[c.id])) n++;
+  });
+  return { feitos: n, total: total };
 }
 
 function htmlCampos(conteudo, dados, leitura) {
@@ -94,7 +103,9 @@ function htmlCampos(conteudo, dados, leitura) {
     h += '<p class="rotulo">' + texto(c.rotulo || '') + '</p>';
     if (c.ajuda) h += '<p class="ajuda">' + texto(c.ajuda) + '</p>';
 
-    if (c.tipo === 'texto') {
+    if (CAMPOS_EXTRA[c.tipo]) {
+      h += CAMPOS_EXTRA[c.tipo].html(c, v, leitura);
+    } else if (c.tipo === 'texto') {
       h += leitura ? resp(v) : '<input type="text" value="' + esc(v || '') + '" aria-label="' + esc(c.rotulo) + '">';
     } else if (c.tipo === 'paragrafo') {
       h += leitura ? resp(v) : '<textarea rows="4" aria-label="' + esc(c.rotulo) + '">' + esc(v || '') + '</textarea>';
@@ -148,7 +159,8 @@ function lerCampos(raiz) {
   var dados = {};
   $$('.q[data-campo]', raiz).forEach(function (q) {
     var id = q.getAttribute('data-campo'), tipo = q.getAttribute('data-tipo');
-    if (tipo === 'texto') dados[id] = $('input', q).value;
+    if (CAMPOS_EXTRA[tipo]) dados[id] = CAMPOS_EXTRA[tipo].ler(q);
+    else if (tipo === 'texto') dados[id] = $('input', q).value;
     else if (tipo === 'paragrafo') dados[id] = $('textarea', q).value;
     else if (tipo === 'escala') { var b = $('button.on', q); dados[id] = b ? Number(b.getAttribute('data-v')) : null; }
     else if (tipo === 'marcar') dados[id] = $$('input:checked', q).map(function (i) { return i.value; });
@@ -161,6 +173,7 @@ function lerCampos(raiz) {
 
 /* Liga os cliques e digitação; chama aoMudar() a cada mudança */
 function ligarCampos(raiz, aoMudar) {
+  Object.keys(CAMPOS_EXTRA).forEach(function (k) { if (CAMPOS_EXTRA[k].ligar) CAMPOS_EXTRA[k].ligar(raiz, aoMudar); });
   raiz.addEventListener('input', function (e) {
     if (e.target.type === 'file') return;
     var q = e.target.closest('.q'), conta = q && $('.conta', q);
