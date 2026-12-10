@@ -3,7 +3,7 @@
 -- + slides da aula em PDF (todas as sessões)
 -- Cole tudo no Supabase: SQL Editor → New query → Run.
 -- Pode rodar de novo: atualiza os textos e não apaga nenhuma resposta.
--- Os exercícios entram BLOQUEADOS: você libera um por um na Aula ao vivo.
+-- Tudo entra BLOQUEADO: você libera na Aula ao vivo ou na aba Liberar.
 -- =====================================================================
 
 -- ---------- slides da aula: um PDF por sessão ----------
@@ -30,94 +30,302 @@ create policy slides_apagar on storage.objects for delete to authenticated
 insert into sessoes (numero, titulo) values (2, 'Onde foi que você se perdeu?')
 on conflict (numero) do update set titulo = excluded.titulo;
 
+-- a primeira versão tinha um exercício por linha; agora a sessão é uma trilha só.
+-- (esses itens nunca foram liberados, então não há respostas a perder)
+delete from exercicios where id in ('s2-memorias', 's2-faltou', 's2-perder', 's2-diagnostico', 's2-aprendizados', 's2-agenda');
+
+-- Slides (libere quando quiser) · Sessão guiada com os exercícios 1 a 5 · tarefas da semana, uma por linha
 insert into exercicios (id, sessao, ordem, titulo, tipo, conteudo) values
-
--- ---------- Exercício 1 ----------
-('s2-memorias', 2, 1, 'Quais memórias você mais viveu?', 'Exercício 1 · votação', $j${
-  "campos": [
-    { "id": "voto", "tipo": "voto",
-      "rotulo": "Quais memórias você mais viveu: de conexão e amor, ou de solidão e distância?",
-      "ajuda": "Escolha uma.",
-      "opcoes": [ { "titulo": "Conexão e amor" }, { "titulo": "Solidão e distância" } ] }
-  ]
+('s2-slides', 2, 0, 'Slides da Sessão 2', 'Slides da aula', $j${
+ "componente": "slides"
 }$j$::jsonb),
 
--- ---------- Exercício 2 ----------
-('s2-faltou', 2, 2, 'Qual memória mais FALTOU?', 'Exercício 2 · votação', $j${
-  "campos": [
-    { "id": "faltou", "tipo": "voto", "numerar": true,
-      "rotulo": "Qual das 4 memórias mais **FALTOU** na sua história?",
-      "ajuda": "Não é a que você mais teve. É a que mais faltou na sua infância e na sua história.",
-      "opcoes": [
-        { "titulo": "Pertencimento", "sub": "“eu faço parte”" },
-        { "titulo": "Importância e exclusividade", "sub": "“eu tenho valor”" },
-        { "titulo": "Conexão e amor", "sub": "“alguém se dedica a mim”" },
-        { "titulo": "Limites e autorresponsabilidade", "sub": "“minhas escolhas têm consequência”" }
-      ] }
-  ]
+('s2-sessao', 2, 1, 'Sessão 02 · Onde foi que você se perdeu?', 'Sessão guiada · 5 exercícios', $j${
+ "componente": "guiada",
+ "telas": [
+  {
+   "tipo": "abertura",
+   "rotulo": "Sessão 2 de 12",
+   "titulo": "Onde foi que você se perdeu?",
+   "texto": "Hoje você vai olhar para a sua história com coragem: quais memórias você mais viveu, qual mais faltou e em que momento você começou a buscar isso nos lugares errados.\n\nResponda com verdade. Tudo é salvo sozinho, e só você e a Geovana veem.",
+   "botao": "Começar",
+   "campos": []
+  },
+  {
+   "rotulo": "Exercício 1 de 5",
+   "titulo": "Quais memórias você mais viveu?",
+   "campos": [
+    {
+     "id": "voto",
+     "tipo": "voto",
+     "rotulo": "Quais memórias você mais viveu: de conexão e amor, ou de solidão e distância?",
+     "ajuda": "Escolha uma.",
+     "opcoes": [
+      {
+       "titulo": "Conexão e amor"
+      },
+      {
+       "titulo": "Solidão e distância"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rotulo": "Exercício 2 de 5",
+   "titulo": "Qual memória mais **FALTOU**?",
+   "campos": [
+    {
+     "id": "faltou",
+     "tipo": "voto",
+     "numerar": true,
+     "rotulo": "Qual das 4 memórias mais **FALTOU** na sua história?",
+     "ajuda": "Não é a que você mais teve. É a que mais faltou na sua infância e na sua história.",
+     "opcoes": [
+      {
+       "titulo": "Pertencimento",
+       "sub": "“eu faço parte”"
+      },
+      {
+       "titulo": "Importância e exclusividade",
+       "sub": "“eu tenho valor”"
+      },
+      {
+       "titulo": "Conexão e amor",
+       "sub": "“alguém se dedica a mim”"
+      },
+      {
+       "titulo": "Limites e autorresponsabilidade",
+       "sub": "“minhas escolhas têm consequência”"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rotulo": "Exercício 3 de 5",
+   "titulo": "Em que momento você começou a se perder?",
+   "campos": [
+    {
+     "id": "experiencias",
+     "tipo": "blocos",
+     "rotulo": "Suas experiências",
+     "opcoes": [
+      "Pertencimento",
+      "Importância e exclusividade",
+      "Conexão e amor",
+      "Limites e autorresponsabilidade"
+     ],
+     "frase": "A experiência de {exp} eu tive com {quem}, {quando}.",
+     "botao": "+ adicionar outra experiência"
+    },
+    {
+     "id": "momento",
+     "tipo": "paragrafo",
+     "rotulo": "Em que momento você acha que começou a se perder?"
+    }
+   ],
+   "intro": "Escreva com detalhes. Em que momento da vida você foi buscar essas experiências nos lugares errados, com as pessoas erradas? Dê nome: quem estava, onde foi, quantos anos você tinha."
+  },
+  {
+   "rotulo": "Exercício 4 de 5",
+   "titulo": "Ferramenta diagnóstico composto",
+   "campos": [
+    {
+     "id": "diag",
+     "tipo": "diagnostico",
+     "rotulo": "Diagnóstico composto",
+     "areas": [
+      "Espiritual",
+      "Parentes",
+      "Conjugal",
+      "Filhos",
+      "Social",
+      "Saúde",
+      "Servir",
+      "Intelectual",
+      "Financeiro",
+      "Profissional",
+      "Emocional"
+     ],
+     "passos": [
+      {
+       "id": "desejado",
+       "curto": "Estado desejado",
+       "rotulo": "Estado desejado",
+       "ajuda": "Onde você quer chegar nessa área?"
+      },
+      {
+       "id": "atual",
+       "curto": "Estado atual",
+       "rotulo": "Estado atual",
+       "ajuda": "Como essa área está hoje? Descreva tudo o que você vive e sente."
+      },
+      {
+       "id": "d_crencas",
+       "curto": "Crenças",
+       "rotulo": "Diagnóstico · Crenças",
+       "ajuda": "O que você ouviu e viu na infância sobre essa área? O que seus pais e as pessoas com autoridade sobre você faziam e falavam?"
+      },
+      {
+       "id": "d_sentimentos",
+       "curto": "Sentimentos",
+       "rotulo": "Diagnóstico · Sentimentos",
+       "ajuda": "O que você sente quando olha para o seu estado atual?"
+      },
+      {
+       "id": "d_pensamentos",
+       "curto": "Pensamentos",
+       "rotulo": "Diagnóstico · Pensamentos",
+       "ajuda": "O que você pensa sobre essa situação?"
+      },
+      {
+       "id": "d_comunicacao",
+       "curto": "Comunicação",
+       "rotulo": "Diagnóstico · Comunicação",
+       "ajuda": "O que você fala sobre isso, para você e para os outros?"
+      },
+      {
+       "id": "s_comunicacao",
+       "curto": "Nova comunicação",
+       "rotulo": "Soluções · Comunicação",
+       "ajuda": "Para chegar ao estado desejado, como precisa ser a sua nova comunicação?"
+      },
+      {
+       "id": "s_pensamentos",
+       "curto": "Novos pensamentos",
+       "rotulo": "Soluções · Pensamentos",
+       "ajuda": "Para chegar ao estado desejado, como precisam ser os seus novos pensamentos?"
+      },
+      {
+       "id": "s_sentimentos",
+       "curto": "Novos sentimentos",
+       "rotulo": "Soluções · Sentimentos",
+       "ajuda": "Para chegar ao estado desejado, como precisam ser os seus novos sentimentos?"
+      },
+      {
+       "id": "s_crencas",
+       "curto": "Novas crenças",
+       "rotulo": "Soluções · Crenças",
+       "ajuda": "Para chegar ao estado desejado, como precisam ser as suas novas crenças?"
+      }
+     ]
+    }
+   ],
+   "intro": "Escolha a área da vida que você vai trabalhar. Depois, preencha um quadro de cada vez, no ritmo da Geovana. O próximo quadro abre quando você salva o atual."
+  },
+  {
+   "rotulo": "Exercício 5 de 5",
+   "titulo": "Aprendizados e decisões",
+   "campos": [
+    {
+     "id": "fichas",
+     "tipo": "paragrafo",
+     "rotulo": "Quais fichas caíram para você hoje?"
+    },
+    {
+     "id": "historia",
+     "tipo": "paragrafo",
+     "rotulo": "O que você aprendeu sobre a sua história?"
+    },
+    {
+     "id": "decisao",
+     "tipo": "paragrafo",
+     "rotulo": "Qual decisão de alta performance você toma a partir de agora?"
+    }
+   ]
+  },
+  {
+   "tipo": "fim",
+   "rotulo": "Sessão 2 concluída",
+   "titulo": "Tem poder quem age ✨",
+   "texto": "Você chegou ao fim da Sessão 2. Agora é com você: as **tarefas da semana** estão na trilha, logo abaixo desta sessão. Marque cada uma quando fizer, e os pontos somam no seu placar.",
+   "campos": []
+  }
+ ]
 }$j$::jsonb),
 
--- ---------- Exercício 3 ----------
-('s2-perder', 2, 3, 'Em que momento você começou a se perder?', 'Exercício 3', $j${
-  "intro": "**Em que momento você acha que começou a se perder?**\n\nEscreva com detalhes. Em que momento da vida você foi buscar essas experiências nos lugares errados, com as pessoas erradas? Dê nome: quem estava, onde foi, quantos anos você tinha.",
-  "campos": [
-    { "id": "experiencias", "tipo": "blocos", "rotulo": "Suas experiências",
-      "opcoes": [ "Pertencimento", "Importância e exclusividade", "Conexão e amor", "Limites e autorresponsabilidade" ],
-      "frase": "A experiência de {exp} eu tive com {quem}, {quando}.",
-      "botao": "+ adicionar outra experiência" },
-    { "id": "momento", "tipo": "paragrafo", "rotulo": "Em que momento você acha que começou a se perder?" }
-  ]
+('s2-livro', 2, 101, 'Os Segredos da Mente Milionária · parte 1', 'Livro · 30 pontos', $j${
+ "intro": "Tarefa da semana. Marque quando fizer: os pontos somam no seu placar.",
+ "campos": [
+  {
+   "id": "feita",
+   "tipo": "agenda",
+   "rotulo": "Os Segredos da Mente Milionária · parte 1",
+   "itens": [
+    {
+     "id": "livro",
+     "titulo": "Li a parte 1 do livro Os Segredos da Mente Milionária (T. Harv Eker)",
+     "cat": "Livro",
+     "pontos": 30
+    }
+   ]
+  }
+ ]
 }$j$::jsonb),
 
--- ---------- Exercício 4 ----------
-('s2-diagnostico', 2, 4, 'Ferramenta diagnóstico composto', 'Exercício 4 · ferramenta', $j${
-  "intro": "Escolha a área da vida que você vai trabalhar. Depois, preencha um quadro de cada vez, no ritmo da Geovana. O próximo quadro abre quando você salva o atual.",
-  "campos": [
-    { "id": "diag", "tipo": "diagnostico", "rotulo": "Diagnóstico composto",
-      "areas": [ "Espiritual", "Parentes", "Conjugal", "Filhos", "Social", "Saúde", "Servir", "Intelectual", "Financeiro", "Profissional", "Emocional" ],
-      "passos": [
-        { "id": "desejado", "curto": "Estado desejado", "rotulo": "Estado desejado", "ajuda": "Onde você quer chegar nessa área?" },
-        { "id": "atual", "curto": "Estado atual", "rotulo": "Estado atual", "ajuda": "Como essa área está hoje? Descreva tudo o que você vive e sente." },
-        { "id": "d_crencas", "curto": "Crenças", "rotulo": "Diagnóstico · Crenças", "ajuda": "O que você ouviu e viu na infância sobre essa área? O que seus pais e as pessoas com autoridade sobre você faziam e falavam?" },
-        { "id": "d_sentimentos", "curto": "Sentimentos", "rotulo": "Diagnóstico · Sentimentos", "ajuda": "O que você sente quando olha para o seu estado atual?" },
-        { "id": "d_pensamentos", "curto": "Pensamentos", "rotulo": "Diagnóstico · Pensamentos", "ajuda": "O que você pensa sobre essa situação?" },
-        { "id": "d_comunicacao", "curto": "Comunicação", "rotulo": "Diagnóstico · Comunicação", "ajuda": "O que você fala sobre isso, para você e para os outros?" },
-        { "id": "s_comunicacao", "curto": "Nova comunicação", "rotulo": "Soluções · Comunicação", "ajuda": "Para chegar ao estado desejado, como precisa ser a sua nova comunicação?" },
-        { "id": "s_pensamentos", "curto": "Novos pensamentos", "rotulo": "Soluções · Pensamentos", "ajuda": "Para chegar ao estado desejado, como precisam ser os seus novos pensamentos?" },
-        { "id": "s_sentimentos", "curto": "Novos sentimentos", "rotulo": "Soluções · Sentimentos", "ajuda": "Para chegar ao estado desejado, como precisam ser os seus novos sentimentos?" },
-        { "id": "s_crencas", "curto": "Novas crenças", "rotulo": "Soluções · Crenças", "ajuda": "Para chegar ao estado desejado, como precisam ser as suas novas crenças?" }
-      ] }
-  ]
+('s2-filme', 2, 102, 'Divertida Mente 2 (2024)', 'Filme · 10 pontos', $j${
+ "intro": "Tarefa da semana. Marque quando fizer: os pontos somam no seu placar.",
+ "campos": [
+  {
+   "id": "feita",
+   "tipo": "agenda",
+   "rotulo": "Divertida Mente 2 (2024)",
+   "itens": [
+    {
+     "id": "filme",
+     "titulo": "Assisti ao filme Divertida Mente 2",
+     "cat": "Filme",
+     "pontos": 10
+    }
+   ]
+  }
+ ]
 }$j$::jsonb),
 
--- ---------- Exercício 5 ----------
-('s2-aprendizados', 2, 5, 'Aprendizados e decisões', 'Exercício 5', $j${
-  "campos": [
-    { "id": "fichas", "tipo": "paragrafo", "rotulo": "Quais fichas caíram para você hoje?" },
-    { "id": "historia", "tipo": "paragrafo", "rotulo": "O que você aprendeu sobre a sua história?" },
-    { "id": "decisao", "tipo": "paragrafo", "rotulo": "Qual decisão de alta performance você toma a partir de agora?" }
-  ]
+('s2-gratidao', 2, 103, '40 motivos de gratidão', 'Todo dia · 15 pontos', $j${
+ "intro": "Tarefa da semana. Marque quando fizer: os pontos somam no seu placar.",
+ "campos": [
+  {
+   "id": "feita",
+   "tipo": "agenda",
+   "rotulo": "40 motivos de gratidão",
+   "itens": [
+    {
+     "id": "gratidao",
+     "titulo": "Escrevi os 40 motivos de gratidão todos os dias desta semana",
+     "cat": "Exercício rotineiro",
+     "pontos": 15
+    }
+   ]
+  }
+ ]
 }$j$::jsonb),
 
--- ---------- Exercício 6 ----------
-('s2-agenda', 2, 6, 'Agenda da semana 2', 'Jogo Estrela · agenda', $j${
-  "intro": "Marque cada atividade quando fizer. Os pontos somam no seu placar.",
-  "campos": [
-    { "id": "feitas", "tipo": "agenda", "rotulo": "Agenda da semana 2",
-      "itens": [
-        { "id": "livro", "titulo": "Livro Os Segredos da Mente Milionária (T. Harv Eker), parte 1", "cat": "Livro", "pontos": 30 },
-        { "id": "filme", "titulo": "Filme Divertida Mente 2 (2024)", "cat": "Filme", "pontos": 10 },
-        { "id": "gratidao", "titulo": "40 motivos de gratidão (todo dia)", "cat": "Exercício rotineiro", "pontos": 15 },
-        { "id": "profetizar", "titulo": "Profetizar sobre as áreas da sua vida (todo dia)", "cat": "Exercício rotineiro", "pontos": 15 }
-      ] }
-  ]
+('s2-profetizar', 2, 104, 'Profetizar sobre as áreas da sua vida', 'Todo dia · 15 pontos', $j${
+ "intro": "Tarefa da semana. Marque quando fizer: os pontos somam no seu placar.",
+ "campos": [
+  {
+   "id": "feita",
+   "tipo": "agenda",
+   "rotulo": "Profetizar sobre as áreas da sua vida",
+   "itens": [
+    {
+     "id": "profetizar",
+     "titulo": "Profetizei sobre as áreas da minha vida todos os dias desta semana",
+     "cat": "Exercício rotineiro",
+     "pontos": 15
+    }
+   ]
+  }
+ ]
 }$j$::jsonb)
 
 on conflict (id) do update set
   sessao = excluded.sessao, ordem = excluded.ordem, titulo = excluded.titulo,
   tipo = excluded.tipo, conteudo = excluded.conteudo;
 
--- Conferência: deve mostrar 6 exercícios da Sessão 2 e a coluna de slides.
-select 'exercícios da Sessão 2' as item, count(*)::text as valor from exercicios where sessao = 2
+-- Conferência: deve mostrar 6 itens na Sessão 2 e a coluna de slides.
+select 'itens da Sessão 2' as item, count(*)::text as valor from exercicios where sessao = 2
 union all
 select 'coluna slides', count(*)::text from information_schema.columns where table_name = 'sessoes' and column_name = 'slides';

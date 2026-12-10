@@ -65,8 +65,28 @@ function quando(iso) {
 /* tipos de campo extras (voto, blocos, agenda, diagnostico) ficam em js/campos-extra.js */
 var CAMPOS_EXTRA = window.CAMPOS_EXTRA || (window.CAMPOS_EXTRA = {});
 
+/* sessão guiada (componente 'guiada'): telas = [{ rotulo, titulo, texto, intro, campos }]
+   uma tela por exercício, com "Salvar e continuar". As respostas ficam todas juntas. */
+function ehGuiada(conteudo) { return !!(conteudo && conteudo.componente === 'guiada'); }
+function todosCampos(conteudo) {
+  if (ehGuiada(conteudo)) return (conteudo.telas || []).reduce(function (a, t) { return a.concat(t.campos || []); }, []);
+  return (conteudo && conteudo.campos) || [];
+}
 function camposRespondiveis(conteudo) {
-  return ((conteudo && conteudo.campos) || []).filter(function (c) { return c.tipo !== 'info' && c.id; });
+  return todosCampos(conteudo).filter(function (c) { return c.tipo !== 'info' && c.id; });
+}
+/* uma tela da sessão guiada (participante e espelho usam a mesma) */
+function htmlTelaGuiada(conteudo, dados, passo) {
+  var ts = conteudo.telas || [], t = ts[passo] || ts[0] || {}, n = ts.length;
+  var h = '<div class="guiada-tela' + (t.tipo ? ' g-' + t.tipo : '') + '">';
+  if (t.rotulo) h += '<p class="g-rot">' + esc(t.rotulo) + '</p>';
+  if (t.titulo) h += '<h2 class="g-tit">' + texto(t.titulo) + '</h2>';
+  if (t.texto) h += '<div class="g-texto">' + texto(t.texto) + '</div>';
+  h += '<form class="g-form" onsubmit="return false">' + htmlCampos({ intro: t.intro, campos: t.campos || [] }, dados, false) + '</form></div>';
+  h += '<div class="navex">' + (passo > 0 ? '<button type="button" class="btn leve peq" data-gpasso="' + (passo - 1) + '">← voltar</button>' : '<span></span>') +
+    (passo < n - 1 ? '<button type="button" class="btn peq" data-gpasso="' + (passo + 1) + '">' + esc(t.botao || 'Salvar e continuar') + ' →</button>'
+                   : '<a class="btn peq" href="#">Voltar para a trilha</a>') + '</div>';
+  return h;
 }
 function preenchido(v) {
   if (v == null) return false;
@@ -75,7 +95,7 @@ function preenchido(v) {
   return String(v).trim() !== '';
 }
 function progresso(conteudo, dados) {
-  if (conteudo && conteudo.componente === 'resumo') return { feitos: 1, total: 1 };
+  if (conteudo && (conteudo.componente === 'resumo' || conteudo.componente === 'slides')) return { feitos: 1, total: 1 };
   if (conteudo && conteudo.componente === 'maas') return { feitos: dados && dados.concluido_em ? 1 : 0, total: 1 };
   var cs = camposRespondiveis(conteudo), n = 0;
   dados = dados || {};
@@ -90,6 +110,11 @@ function progresso(conteudo, dados) {
 
 function htmlCampos(conteudo, dados, leitura) {
   dados = dados || {};
+  if (ehGuiada(conteudo)) {
+    return (conteudo.telas || []).filter(function (t) { return (t.campos || []).length; }).map(function (t) {
+      return '<h4 class="g-sec">' + esc(t.rotulo ? t.rotulo + ' · ' : '') + texto(t.titulo || '') + '</h4>' + htmlCampos({ intro: leitura ? '' : t.intro, campos: t.campos }, dados, leitura);
+    }).join('');
+  }
   var h = '';
   var cp = conteudo && conteudo.capa;
   if (cp) h += '<div class="capa-ex">' + (cp.imagem ? '<img src="' + esc(cp.imagem) + '" alt="Capa de ' + esc(cp.titulo || '') + '">' : '') +

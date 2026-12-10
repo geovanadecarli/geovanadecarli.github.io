@@ -527,3 +527,16 @@ body.sem-rolar{overflow:hidden}
 .vivo-votos span{padding:6px 12px;border-radius:30px;background:#FBF3E2;border:1px solid #E8D4A8;font-size:14px;color:#6B4E0E}
 .vivo-votos b{font-size:16px;margin-left:4px}
 .q[data-campo="faltou"] .rotulo b{color:#B8924A;letter-spacing:.05em}
+
+/* sessão guiada (Sessão 2 em diante) */
+.g-prog{margin:6px 0 14px}
+.g-prog span{display:block;font-size:13px;color:var(--suave);margin-bottom:6px}
+.g-rot{font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#7A5A1E;margin-bottom:4px}
+.g-tit{font:600 28px/1.15 'Cormorant Garamond',Georgia,serif;color:var(--roxo-2);margin-bottom:12px}
+.g-tit b{color:#B8924A;letter-spacing:.05em}
+.g-texto{margin-bottom:14px;line-height:1.6}
+.g-abertura,.g-fim{text-align:center;padding:18px 4px 6px}
+.g-abertura .g-tit,.g-fim .g-tit{font-size:34px}
+.g-sec{font:600 20px 'Cormorant Garamond',Georgia,serif;color:var(--roxo-2);margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--linha)}
+.g-sec b{color:#B8924A}
+table.lib td.nome-col{font-weight:500;font-size:12px;color:var(--suave)}

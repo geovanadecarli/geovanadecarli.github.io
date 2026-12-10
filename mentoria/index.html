@@ -27,7 +27,7 @@
   var app = $('#app');
   var eu = null, aluno = null, admin = false, individual = false;
   var sessoes = [], exercicios = [], respostas = {}, comentarios = {};
-  var salvarTimer = null, pollTimer = null, exAtual = null, maasCtl = null, trilhaTimer = null;
+  var salvarTimer = null, pollTimer = null, exAtual = null, maasCtl = null, trilhaTimer = null, guiadaCtl = null;
 
   function cabeca(sub) {
     if (individual) return '<div class="cabeca sobe"><span class="maas-estrela" style="font-size:34px;color:#B8924A;margin-bottom:6px" aria-hidden="true">✧</span><h1>Processo Individual</h1><div class="sub">' + esc(sub) + '</div></div>';
@@ -176,6 +176,7 @@
   /* ---------- trilha ---------- */
   function estadoEx(ex) {
     if (ex.conteudo && ex.conteudo.componente === 'resumo') return '<span class="estado">ler →</span>';
+    if (ex.conteudo && ex.conteudo.componente === 'slides') return '<span class="estado">abrir →</span>';
     var p = progresso(ex.conteudo, respostas[ex.id] && respostas[ex.id].dados);
     if (p.total && p.feitos >= p.total) return '<span class="estado feito">feito ✓</span>';
     if (p.feitos > 0 || respostas[ex.id]) return '<span class="estado">continuar →</span>';
@@ -183,7 +184,7 @@
   }
 
   function telaTrilha() {
-    exAtual = null; maasCtl = null; pararPoll(); app.classList.remove('largo'); document.body.classList.remove('sem-rolar');
+    exAtual = null; maasCtl = null; guiadaCtl = null; pararPoll(); app.classList.remove('largo'); document.body.classList.remove('sem-rolar');
     /* durante a aula: o que a Geovana liberar aparece sozinho */
     clearInterval(trilhaTimer);
     trilhaTimer = setInterval(async function () {
@@ -204,7 +205,7 @@
       h += '<div class="passo sobe" style="animation-delay:' + (i * 60) + 'ms"><div class="estrela ' + (exs.length ? 'on' : 'off' + (individual ? ' trancada' : '')) + '" aria-hidden="true">' + (exs.length ? '★' : (individual ? '🔒' : '☆')) + '</div><div class="x">' +
         '<b>Sessão ' + (s.exibir || s.numero) + (s.titulo ? ' · ' + esc(s.titulo) : '') + '</b>' +
         '<small>' + (exs.length ? (tudo ? 'tudo respondido' : exs.length + (exs.length > 1 ? ' atividades liberadas' : ' atividade liberada')) : (s.slides ? 'slides da aula disponíveis' : 'em breve')) + '</small>' +
-        (s.slides ? '<a class="slides-link" href="#slides=' + s.numero + '">📑 Slides da aula</a>' : '');
+        (s.slides && !exs.some(function (e) { return e.conteudo && e.conteudo.componente === 'slides'; }) && !exercicios.some(function (e) { return e.sessao === s.numero && e.conteudo && e.conteudo.componente === 'slides'; }) ? '<a class="slides-link" href="#slides=' + s.numero + '">📑 Slides da aula</a>' : '');
       if (exs.length) {
         h += '<div class="lista-ex">';
         exs.forEach(function (e) {
@@ -238,8 +239,14 @@
     });
     return pdfjsCarregando;
   }
-  async function telaSlides(n) {
+  async function telaSlides(n, ex) {
     var s = sessoes.filter(function (x) { return x.numero === n; })[0];
+    if (s && !s.slides && ex) {
+      exAtual = ex; clearInterval(trilhaTimer);
+      app.innerHTML = '<div class="cabeca" style="padding-bottom:8px"><h1 style="font-size:24px">Sessão ' + (s.exibir || s.numero) + '</h1><div class="sub">slides da aula</div></div>' +
+        '<div class="folha sobe"><a class="voltar" href="#">← voltar para a trilha</a><p>Os slides desta sessão ainda não foram enviados. Volte daqui a pouco.</p></div>' + rodape();
+      return;
+    }
     if (!s || !s.slides) { location.hash = ''; return; }
     exAtual = { id: '__slides' }; clearInterval(trilhaTimer); pararPoll(); app.classList.remove('largo');
     app.innerHTML = '<div class="cabeca" style="padding-bottom:8px"><h1 style="font-size:24px">Sessão ' + (s.exibir || s.numero) + (s.titulo ? ' · ' + esc(s.titulo) : '') + '</h1><div class="sub">slides da aula</div></div>' +
@@ -305,6 +312,8 @@
     exAtual = ex; clearInterval(trilhaTimer);
     if (ex.conteudo && ex.conteudo.componente === 'maas') { telaMaas(ex); return; }
     if (ex.conteudo && ex.conteudo.componente === 'resumo') { telaResumo(ex); return; }
+    if (ex.conteudo && ex.conteudo.componente === 'slides') { telaSlides(ex.sessao, ex); return; }
+    if (ehGuiada(ex.conteudo)) { telaGuiada(ex); return; }
     var s = sessoes.filter(function (x) { return x.numero === ex.sessao; })[0] || { numero: ex.sessao, titulo: '' };
     var salvoServidor = respostas[id] ? respostas[id].dados : {};
     var rascunho = lerLocal('rasc_' + eu.email + '_' + id);
@@ -341,6 +350,48 @@
     }
     ligarCampos(form, aoMudar);
     prepararFotos(form, { email: eu.email, exId: id, aoMudar: aoMudar });
+    if (pendente) salvar(ex, dados);
+    iniciarPoll();
+  }
+
+  /* ---------- sessão guiada: uma tela por exercício, tudo numa trilha só ---------- */
+  function telaGuiada(ex) {
+    var id = ex.id, c = ex.conteudo, n = (c.telas || []).length;
+    var rasc = lerLocal('rasc_' + eu.email + '_' + id), dados = respostas[id] ? JSON.parse(JSON.stringify(respostas[id].dados)) : {};
+    var pendente = false;
+    if (rasc && (!respostas[id] || rasc.em > Date.parse(respostas[id].atualizado_em))) { dados = rasc.dados; pendente = true; }
+    var passo = Math.max(0, Math.min(n - 1, parseInt(dados.passo, 10) || 0));
+    var s = sessoes.filter(function (x) { return x.numero === ex.sessao; })[0] || { numero: ex.sessao, titulo: '' };
+    app.innerHTML = '<div class="cabeca" style="padding-bottom:8px"><h1 style="font-size:24px">Sessão ' + (s.exibir || s.numero) + (s.titulo ? ' · ' + esc(s.titulo) : '') + '</h1><div class="sub">' + esc(ex.titulo) + '</div></div>' +
+      '<div class="folha sobe"><a class="voltar" href="#">← voltar para a trilha</a>' +
+      '<div class="g-prog"><span id="gConta"></span><div class="prog" aria-hidden="true"><div id="gBarra"></div></div></div>' +
+      '<div id="gRaiz"></div><div class="salvo" id="salvo" role="status">' + (respostas[id] ? 'salvo ✓' : '') + '</div><div id="com"></div></div>' + rodape();
+    function juntar() { var f = $('#gRaiz .g-form'); if (f) Object.assign(dados, lerCampos(f)); dados.passo = passo; return dados; }
+    guiadaCtl = juntar;
+    function aoMudar() {
+      juntar();
+      guardarLocal('rasc_' + eu.email + '_' + id, { dados: dados, em: Date.now() });
+      $('#salvo').className = 'salvo'; $('#salvo').textContent = '…';
+      clearTimeout(salvarTimer);
+      salvarTimer = setTimeout(function () { salvar(ex, dados); }, 900);
+    }
+    function desenhar() {
+      $('#gRaiz').innerHTML = htmlTelaGuiada(c, dados, passo);
+      $('#gConta').textContent = 'Tela ' + (passo + 1) + ' de ' + n;
+      $('#gBarra').style.width = Math.round((passo + 1) / n * 100) + '%';
+      var f = $('#gRaiz .g-form');
+      ligarCampos(f, aoMudar);
+      prepararFotos(f, { email: eu.email, exId: id, aoMudar: aoMudar });
+      $$('[data-gpasso]', $('#gRaiz')).forEach(function (b) {
+        b.onclick = function () {
+          juntar(); passo = Number(b.getAttribute('data-gpasso')); dados.passo = passo;
+          if (passo === n - 1 && !dados.concluido_em) dados.concluido_em = new Date().toISOString();
+          clearTimeout(salvarTimer); salvar(ex, dados);
+          desenhar(); window.scrollTo(0, 0);
+        };
+      });
+    }
+    desenhar(); mostrarComentario(); window.scrollTo(0, 0);
     if (pendente) salvar(ex, dados);
     iniciarPoll();
   }
@@ -416,6 +467,7 @@
   window.addEventListener('hashchange', function () {
     if (salvarTimer && exAtual) { clearTimeout(salvarTimer); var f = $('#fEx'); if (f) salvar(exAtual, lerCampos(f)); }
     if (maasCtl && exAtual) salvar(exAtual, maasCtl.dados());
+    if (guiadaCtl && exAtual) { clearTimeout(salvarTimer); salvar(exAtual, guiadaCtl()); }
     rota();
   });
   /* recarrega ao voltar para a aba (a Geovana pode ter liberado algo novo) */

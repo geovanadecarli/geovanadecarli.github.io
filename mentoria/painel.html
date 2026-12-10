@@ -221,6 +221,21 @@
           }
         }
       });
+    } else if (ehGuiada(e.conteudo)) {
+      var dg = dados || {}, nT = (e.conteudo.telas || []).length;
+      var pDele = Math.max(0, Math.min(nT - 1, parseInt(dg.passo, 10) || 0));
+      var pg = (!esp.seguir && esp.passo != null) ? esp.passo : pDele, tg = e.conteudo.telas[pDele] || {};
+      $('#espOnde').textContent = r ? 'está na tela ' + (pDele + 1) + ' de ' + nT + (tg.titulo ? ' · ' + tg.titulo.replace(/\*\*/g, '') : '') + ' · ' + quando(r.atualizado_em) : 'ainda não abriu';
+      main.innerHTML = '<div class="cabeca" style="padding-bottom:8px"><h1 style="font-size:22px">Sessão ' + (s.exibir || s.numero) + (s.titulo ? ' · ' + esc(s.titulo) : '') + '</h1><div class="sub">' + esc(e.titulo) + '</div></div>' +
+        '<div class="folha"><div class="g-prog"><span>Tela ' + (pg + 1) + ' de ' + nT + '</span><div class="prog" aria-hidden="true"><div style="width:' + Math.round((pg + 1) / nT * 100) + '%"></div></div></div>' +
+        htmlTelaGuiada(e.conteudo, dg, pg) + '</div>';
+      $$('[data-gpasso]', main).forEach(function (b) {
+        b.onclick = function () { esp.passo = Number(b.getAttribute('data-gpasso')); esp.seguir = false; $('#espSeguir').checked = false; desenharEspelho(); };
+      });
+      prepararFotos(main, { leitura: true });
+    } else if (e.conteudo && e.conteudo.componente === 'slides') {
+      $('#espOnde').textContent = 'slides da aula';
+      main.innerHTML = '<div class="folha"><p>Aqui a pessoa vê os slides da Sessão ' + (s.exibir || s.numero) + ' (o PDF que você enviou na Aula ao vivo).</p></div>';
     } else if (e.conteudo && e.conteudo.componente === 'resumo') {
       $('#espOnde').textContent = 'página de leitura' + (r ? ' · já abriu' : '');
       main.innerHTML = MAAS.resumo(e.conteudo);
@@ -272,6 +287,8 @@
   function blocoSlides(n) {
     var s = sessoesTodas.filter(function (x) { return x.numero === n; })[0];
     if (!s) return '';
+    /* só aparece nas sessões que têm o item "Slides" (a partir da Sessão 2) */
+    if (!exercicios.some(function (e) { return e.sessao === n && e.conteudo && e.conteudo.componente === 'slides'; })) return '';
     if (!('slides' in s)) return '<p class="miudo" style="margin:10px 0">Para enviar os slides, rode antes o arquivo sessao-02.sql no Supabase.</p>';
     return '<div class="slides-adm" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0;padding:10px 14px;border:1px solid #E8D4A8;border-radius:14px;background:#FBF3E2">' +
       '<span>📑 <b>Slides da Sessão ' + (s.exibir || s.numero) + ':</b> ' + (s.slides ? 'enviados ✓ (os participantes já veem na trilha)' : 'ainda não enviados') + '</span>' +
@@ -311,6 +328,11 @@
     if (!gente.length) return '<p class="miudo" style="margin-top:12px">Nenhum participante nesta turma ainda.</p>';
     exercicios.filter(function (e) { return e.sessao === sessaoVivo; }).forEach(function (e) {
       var lib = libTurma(e.id, turmaId);
+      if (e.conteudo && e.conteudo.componente === 'slides') {
+        h += '<div class="vivo-ex"><h3>' + esc(e.titulo) + ' <span class="miudo">· ' + esc(e.tipo) + '</span></h3>' +
+          '<button class="btn peq ' + (lib ? 'leve' : '') + '" data-libvivo="' + esc(e.id) + '" data-on="' + (lib ? 0 : 1) + '">' + (lib ? '✓ liberado · bloquear' : 'Liberar para a turma') + '</button></div>';
+        return;
+      }
       h += '<div class="vivo-ex"><h3>' + esc(e.titulo) + ' <span class="miudo">· ' + esc(e.tipo) + '</span></h3>' +
         '<button class="btn peq ' + (lib ? 'leve' : '') + '" data-libvivo="' + esc(e.id) + '" data-on="' + (lib ? 0 : 1) + '">' + (lib ? '✓ liberado · bloquear' : 'Liberar para a turma') + '</button></div>';
       h += votosVivo(e, gente) + '<div class="vivo-grade">';
@@ -321,7 +343,11 @@
           corpo = MAAS.radar(d.notas, { tamanho: 200, mini: true, destaque: o.pilar }) +
             '<div class="st" style="text-align:center">' + esc(o.texto) + '</div>';
         } else if (r) {
-          corpo = '<div class="res">' + camposResumo(e, r.dados) + '</div>';
+          if (ehGuiada(e.conteudo)) {
+            var nT2 = (e.conteudo.telas || []).length, pD = Math.max(0, Math.min(nT2 - 1, parseInt(r.dados.passo, 10) || 0)), tD = e.conteudo.telas[pD] || {};
+            corpo = '<div class="st">na tela ' + (pD + 1) + ' de ' + nT2 + (tD.titulo ? ' · ' + esc(tD.titulo.replace(/\*\*/g, '')) : '') + '</div>';
+          }
+          corpo += '<div class="res">' + camposResumo(e, r.dados) + '</div>';
         }
         h += '<a class="vivo-card" href="#p=' + encodeURIComponent(a.email) + '"><div class="nome">' + esc(a.nome || a.email) + '</div>' +
           '<div class="st">' + statusEx(a, e) + (r ? ' · ' + quando(r.atualizado_em) : '') + '</div>' + corpo +
@@ -347,7 +373,7 @@
       if (!preenchido(v)) return '';
       if (CAMPOS_EXTRA[c.tipo] && CAMPOS_EXTRA[c.tipo].resumo) v = CAMPOS_EXTRA[c.tipo].resumo(c, v);
       if (c.tipo === 'foto') v = (v.length || 0) + ' foto(s)';
-      return '<p><b>' + esc(c.rotulo) + '</b><br>' + esc(Array.isArray(v) ? v.filter(preenchido).join(', ') : v) + '</p>';
+      return '<p><b>' + esc(String(c.rotulo || '').split('**').join('')) + '</b><br>' + esc(Array.isArray(v) ? v.filter(preenchido).join(', ') : v) + '</p>';
     }).join('') || '<span class="vazio">começou a responder</span>';
   }
   function ligarVivo() {
@@ -626,7 +652,7 @@
       var exs = exercicios.filter(function (e) { return e.sessao === s.numero; });
       if (!exs.length) return;
       var todos = exs.every(function (e) { return libTurma(e.id, turmaId); });
-      h += '<tr class="sess"><td>Sessão ' + s.numero + ' · ' + esc(s.titulo) + '</td><td class="turma"><button class="btn peq ' + (todos ? 'leve' : '') + ' bSessao" data-s="' + s.numero + '" data-on="' + (todos ? '0' : '1') + '">' + (todos ? 'bloquear sessão' : 'liberar sessão') + '</button></td><td colspan="' + gente.length + '"></td></tr>';
+      h += '<tr class="sess"><td>Sessão ' + s.numero + ' · ' + esc(s.titulo) + '</td><td class="turma"><button class="btn peq ' + (todos ? 'leve' : '') + ' bSessao" data-s="' + s.numero + '" data-on="' + (todos ? '0' : '1') + '">' + (todos ? 'bloquear sessão' : 'liberar sessão') + '</button></td>' + gente.map(function (a) { return '<td class="nome-col" title="' + esc(a.email) + '">' + esc((a.nome || a.email).split(' ')[0]) + '</td>'; }).join('') + '</tr>';
       exs.forEach(function (e) {
         var tl = libTurma(e.id, turmaId);
         h += '<tr><td>' + esc(e.titulo) + ' <span class="miudo">· ' + esc(e.tipo) + '</span></td><td class="turma"><input type="checkbox" class="cbT" data-ex="' + esc(e.id) + '"' + (tl ? ' checked' : '') + ' aria-label="Turma: ' + esc(e.titulo) + '"></td>';
