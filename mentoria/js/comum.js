@@ -97,7 +97,7 @@ function preenchido(v) {
 function progresso(conteudo, dados) {
   if (conteudo && (conteudo.componente === 'resumo' || conteudo.componente === 'slides')) return { feitos: 1, total: 1 };
   if (conteudo && conteudo.componente === 'maas') return { feitos: dados && dados.concluido_em ? 1 : 0, total: 1 };
-  var cs = camposRespondiveis(conteudo), n = 0;
+  var cs = camposRespondiveis(conteudo).filter(function (c) { return !c.opcional; }), n = 0;
   dados = dados || {};
   var total = 0;
   cs.forEach(function (c) {
@@ -234,7 +234,13 @@ function msgErro(err) {
 }
 
 /* ---------- fotos ---------- */
+/* pontos do exercício: só contam quando tudo o que é obrigatório está respondido */
+function pontosEx(conteudo, dados) {
+  var pts = Number(conteudo && conteudo.pontos) || 0, p = progresso(conteudo, dados);
+  return { vale: pts, ganhou: pts && p.total && p.feitos >= p.total ? pts : 0 };
+}
 async function prepararFotos(raiz, ctx) {
+  if (window.carregarAudios) window.carregarAudios(raiz);
   var campos = $$('.fotos-campo', raiz);
   for (var i = 0; i < campos.length; i++) await desenharFotos(campos[i], ctx);
   campos.forEach(function (fc) {

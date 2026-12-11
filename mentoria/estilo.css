@@ -540,3 +540,33 @@ body.sem-rolar{overflow:hidden}
 .g-sec{font:600 20px 'Cormorant Garamond',Georgia,serif;color:var(--roxo-2);margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--linha)}
 .g-sec b{color:#B8924A}
 table.lib td.nome-col{font-weight:500;font-size:12px;color:var(--suave)}
+
+/* pontos da tarefa */
+.pts-ex{margin:4px 0 14px;padding:10px 14px;border-radius:12px;background:#F6ECE2;color:#7A5A1E;font-size:14px}
+.pts-ex.ok{background:#EAF3EA;color:#2F6B3A;font-weight:500}
+
+/* Profetizar */
+.prof-ex{border-left:3px solid #B8924A;background:#FBF4E6;padding:10px 14px;border-radius:0 12px 12px 0;margin:4px 0 14px}
+.prof-ex span{display:block;font:500 12px Jost;letter-spacing:.1em;text-transform:uppercase;color:#7A5A1E;margin-bottom:4px}
+.prof-ex p{font:italic 18px/1.4 'Cormorant Garamond',Georgia,serif;color:#6B4E1A}
+.prof-bloco{border:1px solid var(--linha);border-radius:14px;padding:12px 14px;margin:10px 0;background:#FFFCF7}
+.prof-bloco select,.prof-bloco textarea{width:100%;margin:4px 0 8px}
+.prof-atalho{font-size:14px;color:var(--roxo);text-decoration:underline;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.prof-edit summary{cursor:pointer;font-weight:500;color:var(--roxo);padding:8px 0}
+.prof-hoje{background:linear-gradient(180deg,#2C1A40,#4B2A6B);color:#FBF4E6;border-radius:18px;padding:18px 16px;margin:6px 0 14px}
+.prof-hoje .g-rot{color:#E3C88E;text-align:center}
+.prof-grande{margin:12px 0 16px}
+.prof-grande span{display:block;font:500 12px Jost;letter-spacing:.12em;text-transform:uppercase;color:#E3C88E}
+.prof-grande p{font:500 23px/1.35 'Cormorant Garamond',Georgia,serif;white-space:pre-wrap}
+.prof-instr{text-align:center;font-size:14px;opacity:.85;margin-bottom:10px}
+.prof-dias{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
+.pdia{width:38px;height:38px;border-radius:50%;border:2px solid #B8924A;display:flex;align-items:center;justify-content:center;font-size:11px;color:#B8924A}
+.pdia.on{background:#B8924A;color:#fff}
+.prof-hoje .miudo{color:#E8DCEF}
+.prof-audio{text-align:center;margin-top:10px}
+.prof-audio audio{width:100%;margin-top:8px}
+.prof-audio .btn.leve{background:rgba(255,255,255,.12);color:#FBF4E6;border-color:rgba(255,255,255,.3)}
+.gravando{background:#B34A5E!important;color:#fff!important}
+.prof-area{font-weight:600;color:var(--roxo)}
+.prof-bloco-ler{margin-bottom:10px}
+.prof-hoje [data-p-hoje][disabled]{opacity:1;background:rgba(184,146,74,.25);color:#F3E3BF;border:1px solid #B8924A}

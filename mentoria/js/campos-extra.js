@@ -273,4 +273,151 @@
     prog: function (c, v) { v = valorDe(v); return { feitos: (c.passos || []).filter(function (p) { return txt(v[p.id]); }).length, total: (c.passos || []).length }; },
     resumo: function (c, v) { v = valorDe(v); var n = X.diagnostico.prog(c, v).feitos; return (txt(v.area) ? v.area + ' · ' : '') + n + ' de ' + (c.passos || []).length + ' quadros'; }
   };
+  /* ---------------- PROFECIA (3 áreas + registro diário + áudio) ----------------
+     { id, tipo:'profecia', rotulo, areas:[…], exemplo:{area, texto}, dica, minDias:5, dias:7,
+       atalho:{ ex:'s2-sessao', campo:'diag', chave:'s_crencas' } }
+     valor: { blocos:[{area, texto}×3], dias:['AAAA-MM-DD'…], audio:'caminho' } */
+  function hojeISO() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+  function profV(v) {
+    v = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    var b = Array.isArray(v.blocos) ? v.blocos.slice(0, 3) : [];
+    while (b.length < 3) b.push({});
+    return { blocos: b.map(function (x) { x = x || {}; return { area: txt(x.area), texto: String(x.texto || '') }; }),
+      dias: Array.isArray(v.dias) ? v.dias.filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }) : [],
+      audio: typeof v.audio === 'string' ? v.audio : null };
+  }
+  function areasProntas(v) { return v.blocos.filter(function (b) { return b.area && txt(b.texto); }).length; }
+  function atalhoTexto(c) {
+    var a = c.atalho; if (!a || typeof window.MENTORIA_RESP !== 'function') return '';
+    var r = window.MENTORIA_RESP(a.ex), d = r && r[a.campo];
+    return d && typeof d === 'object' ? txt(d[a.chave]) : '';
+  }
+  function dataBR(iso) { var p = iso.split('-'); return p[2] + '/' + p[1]; }
+  X.profecia = {
+    html: function (c, v, leitura) {
+      v = profV(v);
+      var nDias = c.dias || 7, prontas = areasProntas(v), hoje = hojeISO(), marcouHoje = v.dias.indexOf(hoje) >= 0;
+      var circ = '<div class="prof-dias" aria-label="' + v.dias.length + ' de ' + nDias + ' dias">';
+      for (var i = 0; i < nDias; i++) circ += '<span class="pdia' + (v.dias[i] ? ' on' : '') + '">' + (v.dias[i] ? dataBR(v.dias[i]) : (i + 1)) + '</span>';
+      circ += '</div>';
+      var audio = v.audio ? '<audio controls preload="none" data-prof-audio="' + esc(v.audio) + '"></audio>' : '';
+      if (leitura) {
+        return '<div class="prof ler">' + v.blocos.map(function (b, k) {
+          return '<div class="prof-bloco-ler"><p class="prof-area">Área ' + (k + 1) + ': ' + esc(b.area || '—') + '</p>' + resp(b.texto) + '</div>';
+        }).join('') + '<p class="sub" style="margin-top:8px">Dias em que profetizou: ' + v.dias.length + ' de ' + nDias + '</p>' + circ +
+          (audio ? '<p class="sub">Áudio gravado:</p>' + audio : '') + '</div>';
+      }
+      var ex = c.exemplo ? '<div class="prof-ex"><span>Exemplo · Área: ' + esc(c.exemplo.area || '') + '</span><p>“' + esc(c.exemplo.texto || '') + '”</p></div>' : '';
+      var hojeH = '';
+      if (prontas === 3) {
+        hojeH = '<div class="prof-hoje"><p class="g-rot">Minha profecia de hoje</p>' +
+          v.blocos.map(function (b) { return '<div class="prof-grande"><span>' + esc(b.area) + '</span><p>' + esc(b.texto) + '</p></div>'; }).join('') +
+          '<p class="prof-instr">Leia em voz alta, com fé, no presente.</p>' +
+          '<button type="button" class="btn ouro" data-p-hoje style="width:100%"' + (marcouHoje ? ' disabled' : '') + '>' + (marcouHoje ? 'Hoje já está marcado ✓' : 'Profetizei hoje ✓') + '</button>' + circ +
+          '<p class="miudo" style="text-align:center">' + v.dias.length + ' de ' + nDias + ' dias · para concluir: ' + (c.minDias || 5) + ' dias</p>' +
+          '<div class="prof-audio"><button type="button" class="btn leve peq" data-p-gravar>🎙 ' + (v.audio ? 'Gravar de novo' : 'Gravar um áudio da profecia (opcional)') + '</button>' + audio + '</div></div>';
+      }
+      var opts = function (k) {
+        var usadas = v.blocos.map(function (b, j) { return j !== k ? b.area : ''; });
+        return '<option value="">Escolha a área…</option>' + (c.areas || []).map(function (a) {
+          return '<option' + (a === v.blocos[k].area ? ' selected' : '') + (usadas.indexOf(a) >= 0 ? ' disabled' : '') + '>' + esc(a) + '</option>';
+        }).join('');
+      };
+      var at = atalhoTexto(c);
+      var blocos = v.blocos.map(function (b, k) {
+        return '<div class="prof-bloco" data-k="' + k + '"><p class="bloco-tit">Área ' + (k + 1) + '</p>' +
+          '<label class="sub">Área da vida</label><select data-p-area>' + opts(k) + '</select>' +
+          '<label class="sub">O que eu profetizo sobre essa área</label><textarea data-p-texto rows="5">' + esc(b.texto) + '</textarea>' +
+          '<p class="ajuda">' + esc(c.dica || 'Escreva no presente, com "Eu sou", "Eu tenho", "Eu vivo". Fale do jeito que você quer que seja.') + '</p>' +
+          (at ? '<button type="button" class="link prof-atalho" data-p-atalho>Usar a sua nova crença do diagnóstico como ponto de partida</button>' : '') + '</div>';
+      }).join('');
+      return '<div class="prof" data-cfg="' + esc(JSON.stringify(c)) + '" data-valor="' + esc(JSON.stringify(v)) + '">' + ex + hojeH +
+        '<details class="prof-edit"' + (prontas < 3 ? ' open' : '') + '><summary>' + (prontas < 3 ? 'Escreva as suas 3 profecias (' + prontas + ' de 3 prontas)' : 'Ver ou editar as minhas 3 profecias') + '</summary>' + blocos + '</details></div>';
+    },
+    ler: function (q) {
+      var p = $('.prof', q), v = profV(JSON.parse(p.getAttribute('data-valor') || '{}'));
+      v.blocos = $$('.prof-bloco', p).map(function (b) { return { area: $('[data-p-area]', b).value, texto: $('[data-p-texto]', b).value }; });
+      return v;
+    },
+    ligar: function (raiz, aoMudar) {
+      function redesenhar(p) {
+        var c = JSON.parse(p.getAttribute('data-cfg')), q = p.closest('.q'), v = X.profecia.ler(q);
+        var aberto = $('.prof-edit', p) && $('.prof-edit', p).open;
+        p.outerHTML = X.profecia.html(c, v, false);
+        var np = $('.prof', q);
+        if (aberto && areasProntas(profV(v)) < 3) $('.prof-edit', np).open = true;
+        carregarAudios(np);
+        return np;
+      }
+      raiz.addEventListener('change', function (e) {
+        var p = e.target.closest && e.target.closest('.prof'); if (!p) return;
+        if (e.target.matches('[data-p-area], [data-p-texto]')) {
+          var antes = areasProntas(profV(JSON.parse(p.getAttribute('data-valor')))), v = X.profecia.ler(p.closest('.q'));
+          p.setAttribute('data-valor', JSON.stringify(v));
+          if (e.target.matches('[data-p-area]') || areasProntas(v) !== antes) redesenhar(p);
+          aoMudar();
+        }
+      });
+      raiz.addEventListener('click', async function (e) {
+        var p = e.target.closest && e.target.closest('.prof'); if (!p) return;
+        var c = JSON.parse(p.getAttribute('data-cfg'));
+        if (e.target.closest('[data-p-hoje]')) {
+          var v = X.profecia.ler(p.closest('.q')), h = hojeISO();
+          if (v.dias.indexOf(h) < 0) v.dias.push(h);
+          p.setAttribute('data-valor', JSON.stringify(v)); redesenhar(p); aoMudar();
+        } else if (e.target.closest('[data-p-atalho]')) {
+          var ta = $('[data-p-texto]', e.target.closest('.prof-bloco')), t = atalhoTexto(c);
+          if (txt(ta.value) && !confirm('Trocar o que você já escreveu pela sua nova crença do diagnóstico?')) return;
+          ta.value = t; ta.dispatchEvent(new Event('change', { bubbles: true }));
+        } else if (e.target.closest('[data-p-gravar]')) {
+          gravar(p, e.target.closest('[data-p-gravar]'), aoMudar);
+        }
+      });
+      setTimeout(function () { carregarAudios(raiz); }, 50);
+      function gravar(p, bt, aoMudar2) {
+        if (p._rec) { p._rec.stop(); return; }
+        var ctx = window.MENTORIA_CTX;
+        if (!ctx || !navigator.mediaDevices || !window.MediaRecorder) { alert('Este aparelho não deixa gravar áudio pelo navegador.'); return; }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+          var tipo = MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+          var rec = new MediaRecorder(st, tipo ? { mimeType: tipo } : undefined), partes = [];
+          p._rec = rec; bt.textContent = '■ Parar e salvar o áudio'; bt.classList.add('gravando');
+          var limite = setTimeout(function () { if (rec.state === 'recording') rec.stop(); }, 3 * 60 * 1000);
+          rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) partes.push(ev.data); };
+          rec.onstop = async function () {
+            clearTimeout(limite); st.getTracks().forEach(function (t) { t.stop(); }); p._rec = null;
+            bt.textContent = 'Enviando…'; bt.disabled = true;
+            var mime = (rec.mimeType || tipo || 'audio/webm').split(';')[0], ext = /mp4/.test(mime) ? 'm4a' : 'webm';
+            var blob = new Blob(partes, { type: mime }), nome = ctx.email + '/' + ctx.exId + '/profecia-' + Date.now() + '.' + ext;
+            try {
+              var r = await sb.storage.from('fotos').upload(nome, blob, { contentType: mime, upsert: false });
+              if (r.error) throw r.error;
+              var v = X.profecia.ler(p.closest('.q')), antigo = v.audio; v.audio = nome;
+              p.setAttribute('data-valor', JSON.stringify(v));
+              if (antigo) sb.storage.from('fotos').remove([antigo]);
+              redesenhar(p); aoMudar2();
+            } catch (err) { alert('O áudio não foi salvo. ' + msgErro(err)); bt.disabled = false; bt.textContent = '🎙 Gravar de novo'; }
+          };
+          rec.start();
+        }, function () { alert('Para gravar, permita o uso do microfone.'); });
+      }
+    },
+    prog: function (c, v) {
+      v = profV(v); var min = c.minDias || 5;
+      return { feitos: areasProntas(v) + Math.min(v.dias.length, min), total: 3 + min };
+    },
+    resumo: function (c, v) {
+      v = profV(v); var a = areasProntas(v), n = c.dias || 7;
+      if (a < 3) return 'faltam ' + (3 - a) + (3 - a === 1 ? ' área' : ' áreas');
+      return v.dias.length + ' de ' + n + ' dias' + (v.dias.length >= (c.minDias || 5) ? ' ✓' : '') + (v.audio ? ' · gravou áudio' : '');
+    }
+  };
+  /* toca os áudios gravados (link assinado do armazenamento privado) */
+  function carregarAudios(raiz) {
+    $$('audio[data-prof-audio]', raiz || document).forEach(function (a) {
+      if (a.src) return;
+      sb.storage.from('fotos').createSignedUrl(a.getAttribute('data-prof-audio'), 3600).then(function (r) { if (r && r.data) a.src = r.data.signedUrl; });
+    });
+  }
+  window.carregarAudios = carregarAudios;
 })();

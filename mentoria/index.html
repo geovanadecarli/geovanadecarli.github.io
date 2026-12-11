@@ -329,6 +329,7 @@
       '<div class="cabeca" style="padding-bottom:8px"><h1 style="font-size:24px">Sessão ' + (s.exibir || s.numero) + (s.titulo ? ' · ' + esc(s.titulo) : '') + '</h1><div class="sub">' + esc(ex.titulo) + '</div></div>' +
       '<div class="folha sobe"><a class="voltar" href="#">← voltar para a trilha</a>' +
       '<div class="prog" aria-hidden="true"><div style="width:' + (p.total ? Math.round(p.feitos / p.total * 100) : 0) + '%"></div></div>' +
+      '<p class="pts-ex" id="ptsEx"></p>' +
       '<form id="fEx" onsubmit="return false">' + htmlCampos(ex.conteudo, dados, false) + '</form>' +
       '<div class="salvo" id="salvo" role="status">' + (respostas[id] ? 'salvo ✓' : '') + '</div>' +
       '<div id="com"></div>' +
@@ -337,13 +338,16 @@
       '</div>' + rodape();
     mostrarComentario();
     window.scrollTo(0, 0);
+    pintarPontos(ex, dados);
 
     var form = $('#fEx');
+    window.MENTORIA_CTX = { email: eu.email, exId: id };
     function aoMudar() {
       var d = lerCampos(form);
       guardarLocal('rasc_' + eu.email + '_' + id, { dados: d, em: Date.now() });
       var pr = progresso(ex.conteudo, d);
       $('.prog div').style.width = (pr.total ? Math.round(pr.feitos / pr.total * 100) : 0) + '%';
+      pintarPontos(ex, d);
       $('#salvo').className = 'salvo'; $('#salvo').textContent = '…';
       clearTimeout(salvarTimer);
       salvarTimer = setTimeout(function () { salvar(ex, d); }, 900);
@@ -353,6 +357,17 @@
     if (pendente) salvar(ex, dados);
     iniciarPoll();
   }
+
+  function pintarPontos(ex, d) {
+    var el = $('#ptsEx'), p = pontosEx(ex.conteudo, d), pr = progresso(ex.conteudo, d);
+    if (!el) return;
+    if (!p.vale) { el.hidden = true; return; }
+    el.hidden = false;
+    el.className = 'pts-ex' + (p.ganhou ? ' ok' : '');
+    el.textContent = p.ganhou ? '✓ Concluído · +' + p.vale + ' pontos no seu placar' : 'Vale ' + p.vale + ' pontos quando você responder tudo (' + pr.feitos + ' de ' + pr.total + ')';
+  }
+  /* respostas de outros exercícios (atalho do Profetizar usa o diagnóstico) */
+  window.MENTORIA_RESP = function (exId) { return respostas[exId] ? respostas[exId].dados : null; };
 
   /* ---------- sessão guiada: uma tela por exercício, tudo numa trilha só ---------- */
   function telaGuiada(ex) {
