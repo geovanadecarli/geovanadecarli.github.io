@@ -546,7 +546,7 @@ table.lib td.nome-col{font-weight:500;font-size:12px;color:var(--suave)}
 .pts-ex.ok{background:#EAF3EA;color:#2F6B3A;font-weight:500}
 
 /* Profetizar */
-.prof-ex{border-left:3px solid #B8924A;background:#FBF4E6;padding:10px 14px;border-radius:0 12px 12px 0;margin:4px 0 14px}
+.prof-ex{background:#FBF4E6;border:1px solid #EAD9B5;padding:10px 14px;border-radius:12px;margin:4px 0 14px}
 .prof-ex span{display:block;font:500 12px Jost;letter-spacing:.1em;text-transform:uppercase;color:#7A5A1E;margin-bottom:4px}
 .prof-ex p{font:italic 18px/1.4 'Cormorant Garamond',Georgia,serif;color:#6B4E1A}
 .prof-bloco{border:1px solid var(--linha);border-radius:14px;padding:12px 14px;margin:10px 0;background:#FFFCF7}
