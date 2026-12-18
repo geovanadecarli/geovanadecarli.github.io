@@ -69,6 +69,13 @@ const SITE = {
     link: "mini-telas/",   // página da loja Mini telas
     mensagemWhats: "Oi Geovana! Vim pelo Instagram e quero ver as mini telas e obras disponíveis."
   },
+  galeria3d: {
+    rotulo: "Galeria",
+    texto: "Galeria particular em 3D",
+    detalhe: "Obras originais, com preço e poema",
+    foto: "galeria/obras/ousada.jpg",
+    link: "galeria/"
+  },
   mentoria: {
     rotulo: "Mentoria",
     texto: "Mentoria Estrela",
@@ -305,6 +312,7 @@ dialog p{color:var(--creme);text-align:center;font:italic 500 22px var(--serif);
   }
   h += '<nav class="cartoes" aria-label="Links">'+
     cartao('loja', destino(S.loja.link, S.loja.mensagemWhats), S.loja.foto, false, S.loja.rotulo, 'r-rosa', S.loja.texto, S.loja.detalhe, 220)+
+    cartao('galeria', S.galeria3d.link, S.galeria3d.foto, false, S.galeria3d.rotulo, 'r-ouro', S.galeria3d.texto, S.galeria3d.detalhe, 250)+
     cartao('mentoria', S.mentoria.link, S.mentoria.logo, true, S.mentoria.rotulo, 'r-azul', S.mentoria.texto, S.mentoria.detalhe, 280)+
     cartao('paris', zap(S.paris.mensagemWhats), S.paris.foto, false, S.paris.rotulo, 'r-ouro', S.paris.texto, S.paris.detalhe, 340)+
   '</nav>';
