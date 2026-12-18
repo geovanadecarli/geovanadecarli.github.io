@@ -99,6 +99,7 @@ window.GALERIA = {
   obras: [
     {
       id: "ousada",
+      codigo: "DC-2026-002",   // código do certificado
       foto: "obras/ousada.jpg",
       relevo: "obras/ousada-relevo.jpg",
       verso: "",
@@ -118,6 +119,7 @@ window.GALERIA = {
     },
     {
       id: "emocoes-traduzidas-em-paisagens",
+      codigo: "DC-2026-003",   // código do certificado
       foto: "obras/sol-50x30.jpg",
       relevo: "obras/sol-50x30-relevo.jpg",
       verso: "",
@@ -360,6 +362,7 @@ a{color:inherit}
 .lista ul{list-style:none;margin:0;padding:0}
 .lista li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:10px 0;border-top:1px solid rgba(212,175,98,.14);font:300 14.5px/1.45 var(--sans);color:var(--creme)}
 .lista li b{font-weight:500;color:var(--rosa)}
+.meta.codigo{letter-spacing:.08em;color:var(--ouro);opacity:.85}
 .lista li img{grid-column:1/-1;width:100%;border-radius:10px;margin-top:6px;display:block}
 .lista.sem-ano li{grid-template-columns:14px 1fr}
 .lista.sem-ano li b{color:var(--ouro)}
@@ -446,6 +449,7 @@ a{color:inherit}
     <p class="subtitulo" id="f-sub" hidden></p>
     <p class="meta" id="f-meta"></p>
     <p class="meta" id="f-meta2"></p>
+    <p class="meta codigo" id="f-codigo" hidden></p>
     <div class="f-linha"></div>
     <div class="f-valor">
       <span class="valor" id="f-valor"></span>
@@ -566,7 +570,7 @@ const body = document.body;
 const UI = {
   pt: {
     galeriaParticular: "Galeria particular", frase: "Cada obra existe uma única vez", entrar: "Entrar na galeria", preparando: "Preparando a sala",
-    paris: "Kyoto · Paris · 2027", lerFrase: "Ler a frase", fraseRotulo: "Frase", compra: "Como funciona a compra", artista: "A artista", vendida: "Vendida", obraUnica: "Obra única", lerPoema: "Ler o poema", poema: "Poema",
+    paris: "Kyoto · Paris · 2027", lerFrase: "Ler a frase", fraseRotulo: "Frase", certificado: "Certificado nº", compra: "Como funciona a compra", artista: "A artista", vendida: "Vendida", obraUnica: "Obra única", lerPoema: "Ler o poema", poema: "Poema",
     ver3d: "Ver em 3D", reservar: "Reservar esta obra", reservarCurto: "Reservar", falar: "Falar com a artista", falarCurto: "Conversar",
     voltar: "Galeria", dicaToque: "Arraste para girar · pinça para aproximar", dicaMouse: "Arraste para girar · role para aproximar",
     verso: "Ver o verso", frente: "Ver a frente", anterior: "Obra anterior", proxima: "Próxima obra", exposicoes: "Exposições", premios: "Prêmios",
@@ -577,7 +581,7 @@ const UI = {
   },
   en: {
     galeriaParticular: "Private gallery", frase: "Each work exists only once", entrar: "Enter the gallery", preparando: "Preparing the room",
-    paris: "Kyoto · Paris · 2027", lerFrase: "Read the phrase", fraseRotulo: "Phrase", compra: "How purchase works", artista: "The artist", vendida: "Sold", obraUnica: "One of a kind", lerPoema: "Read the poem", poema: "Poem",
+    paris: "Kyoto · Paris · 2027", lerFrase: "Read the phrase", fraseRotulo: "Phrase", certificado: "Certificate no.", compra: "How purchase works", artista: "The artist", vendida: "Sold", obraUnica: "One of a kind", lerPoema: "Read the poem", poema: "Poem",
     ver3d: "View in 3D", reservar: "Reserve this work", reservarCurto: "Reserve", falar: "Contact the artist", falarCurto: "Contact",
     voltar: "Gallery", dicaToque: "Drag to rotate · pinch to zoom", dicaMouse: "Drag to rotate · scroll to zoom",
     verso: "See the back", frente: "See the front", anterior: "Previous work", proxima: "Next work", exposicoes: "Exhibitions", premios: "Awards",
@@ -748,6 +752,7 @@ function atualizarFicha(animar = true) {
     const sub = L(o.subtitulo); $('#f-sub').hidden = !sub; $('#f-sub').textContent = sub;
     $('#f-meta').textContent = L(o.tecnica);
     $('#f-meta2').textContent = `${medidas(o)} · ${o.ano}`;
+    $('#f-codigo').hidden = !o.codigo; $('#f-codigo').textContent = o.codigo ? `${t('certificado')} ${o.codigo}` : '';
     $('#f-valor').textContent = preco(o);
     $('#f-vendida').hidden = !o.vendida;
     const poema = L(o.poema);
